@@ -1,0 +1,66 @@
+"""Busca vozes na biblioteca da ElevenLabs (GET /v1/shared-voices)."""
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+URL = "https://api.elevenlabs.io/v1/shared-voices"
+CAMPOS = (
+    "voice_id", "name", "gender", "age", "accent", "locale", "descriptive",
+    "use_case", "description", "preview_url", "free_users_allowed", "rate",
+)
+
+
+def montar_url(idioma="pt", sotaque_local="pt-BR", genero=None, idade=None,
+               busca=None, quantidade=20):
+    parametros = {
+        "language": idioma,
+        "locale": sotaque_local,
+        "gender": genero,
+        "age": idade,
+        "search": busca,
+        "page_size": quantidade,
+        "sort": "usage_character_count_1y",
+    }
+    preenchidos = {chave: valor for chave, valor in parametros.items() if valor}
+    return f"{URL}?{urllib.parse.urlencode(preenchidos)}"
+
+
+def resumir(resposta):
+    return [{campo: voz.get(campo) for campo in CAMPOS} for voz in resposta["voices"]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--idioma", default="pt")
+    parser.add_argument("--local", default="pt-BR", help='use "" para não filtrar')
+    parser.add_argument("--genero", choices=["male", "female"])
+    parser.add_argument("--idade", help="por exemplo: young")
+    parser.add_argument("--busca", help="termo livre")
+    parser.add_argument("--quantidade", type=int, default=20, help="máximo 100")
+    args = parser.parse_args()
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    chave = os.environ.get("ELEVENLABS_API_KEY")
+    if not chave:
+        sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
+
+    url = montar_url(args.idioma, args.local, args.genero, args.idade,
+                     args.busca, args.quantidade)
+    pedido = urllib.request.Request(url, headers={"xi-api-key": chave})
+    try:
+        with urllib.request.urlopen(pedido, timeout=30) as resposta:
+            dados = json.load(resposta)
+    except urllib.error.HTTPError as erro:
+        sys.exit(f"A ElevenLabs recusou a busca (HTTP {erro.code}).")
+    except urllib.error.URLError as erro:
+        sys.exit(f"Não foi possível conectar: {erro.reason}")
+
+    print(json.dumps(resumir(dados), ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -38,3 +38,11 @@ Consulte [references/plataformas.md](references/plataformas.md) para escolher o 
 ## 4. Ajuste o roteiro
 
 Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](references/roteiro.md).
+
+## 5. Busque as vozes
+
+    python scripts/buscar_vozes.py --genero female
+
+A chave vem da variável de ambiente `ELEVENLABS_API_KEY`. Nunca peça que a pessoa cole a chave na conversa.
+
+Se a busca não trouxer nada, repita com `--local ""`. Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
