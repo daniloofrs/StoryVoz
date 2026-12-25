@@ -14,3 +14,19 @@ Skill para o Claude que ajuda a escolher a melhor narração com voz de IA para 
 ## Limite importante
 
 A skill não ouve o áudio. Ela escolhe pelas informações de cada voz (idioma, sotaque, tom e uso indicado). Ouça as amostras antes de decidir.
+
+## Como instalar
+
+Copie esta pasta para `~/.claude/skills/storyvoz`. Precisa de Python 3.
+
+## Chave da ElevenLabs
+
+Crie a chave em https://elevenlabs.io/app/developers/api-keys e guarde na variável de ambiente `ELEVENLABS_API_KEY`. Nunca coloque a chave no código.
+
+## Como usar
+
+Peça ao Claude: "me ajude a escolher a narração do meu Reels".
+
+## Testes
+
+    python -m unittest discover -s tests
