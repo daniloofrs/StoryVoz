@@ -13,6 +13,10 @@ Skill para o Claude que ajuda a escolher a melhor narração com voz de IA para 
 3. Buscar vozes na biblioteca da ElevenLabs.
 4. Indicar de 3 a 5 opções, com amostra, motivo da escolha e condições de uso.
 
+## Idiomas
+
+Português, inglês, espanhol, francês e italiano.
+
 ## Limite importante
 
 A skill não ouve o áudio. Ela escolhe pelas informações de cada voz (idioma, sotaque, tom e uso indicado). Ouça as amostras antes de decidir.
