@@ -42,6 +42,13 @@ class BuscarTest(unittest.TestCase):
         ]}
         self.assertEqual(escolher_amostra(voz), ("principal", "principal"))
 
+    def test_url_so_assume_brasil_para_portugues(self):
+        self.assertIn("locale=pt-BR", montar_url())
+        for idioma in ("en", "es", "fr", "it"):
+            url = montar_url(idioma=idioma)
+            self.assertIn(f"language={idioma}", url)
+            self.assertNotIn("locale", url)
+
 
 if __name__ == "__main__":
     unittest.main()
