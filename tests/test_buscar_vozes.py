@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from buscar_vozes import montar_url, resumir
+from buscar_vozes import escolher_amostra, montar_url, resumir
 
 
 class BuscarTest(unittest.TestCase):
@@ -21,6 +21,26 @@ class BuscarTest(unittest.TestCase):
         self.assertEqual(voz["name"], "Voz")
         self.assertIsNone(voz["preview_url"])
         self.assertNotIn("extra", voz)
+
+    def test_amostra_prefere_pt_br(self):
+        voz = {"preview_url": "principal", "verified_languages": [
+            {"language": "pt", "locale": "pt-PT", "preview_url": "portugal"},
+            {"language": "pt", "locale": "pt-BR", "preview_url": "brasil"},
+        ]}
+        self.assertEqual(escolher_amostra(voz), ("brasil", "pt-BR"))
+
+    def test_amostra_aceita_outro_portugues(self):
+        voz = {"verified_languages": [
+            {"language": "pt", "locale": "pt-PT", "preview_url": "portugal"},
+        ]}
+        self.assertEqual(escolher_amostra(voz), ("portugal", "pt"))
+
+    def test_amostra_usa_principal_como_reserva(self):
+        voz = {"preview_url": "principal", "verified_languages": [
+            {"language": "en", "preview_url": "ingles"},
+            {"language": "pt", "preview_url": None},
+        ]}
+        self.assertEqual(escolher_amostra(voz), ("principal", "principal"))
 
 
 if __name__ == "__main__":
