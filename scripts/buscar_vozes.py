@@ -37,8 +37,24 @@ def amostras_em_portugues(voz):
     ]
 
 
+def escolher_amostra(voz):
+    """Devolve (link, origem): prefere pt-BR, depois outro português."""
+    amostras = amostras_em_portugues(voz)
+    for item in amostras:
+        if (item.get("locale") or "").lower().replace("_", "-") == "pt-br":
+            return item["preview_url"], "pt-BR"
+    if amostras:
+        return amostras[0]["preview_url"], "pt"
+    return voz.get("preview_url"), "principal"
+
+
 def resumir(resposta):
-    return [{campo: voz.get(campo) for campo in CAMPOS} for voz in resposta["voices"]]
+    resumo = []
+    for voz in resposta["voices"]:
+        item = {campo: voz.get(campo) for campo in CAMPOS}
+        item["preview_url"], item["origem_amostra"] = escolher_amostra(voz)
+        resumo.append(item)
+    return resumo
 
 
 def main():
