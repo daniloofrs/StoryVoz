@@ -30,7 +30,7 @@ Se houver roteiro, salve em um arquivo de texto e rode, a partir da pasta desta 
 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal
 
-Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa.
+Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa, calculada da mesma forma para todos os idiomas. Fora do português, avise que a margem de erro pode ser maior.
 
 Se a pessoa disser quanto tempo o vídeo deve ter, acrescente `--meta 30` (em segundos) e ajuste o roteiro conforme o resultado.
 

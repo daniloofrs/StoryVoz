@@ -1,4 +1,4 @@
-"""Estima a duração da narração de um roteiro em português."""
+"""Estima a duração da narração de um roteiro."""
 import argparse
 import sys
 
