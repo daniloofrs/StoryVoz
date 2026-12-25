@@ -32,3 +32,7 @@ Peça ao Claude: "me ajude a escolher a narração do meu Reels".
 ## Testes
 
     python -m unittest discover -s tests
+
+## Licença
+
+[MIT](LICENSE)
