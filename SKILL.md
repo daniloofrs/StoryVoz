@@ -34,3 +34,7 @@ Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa.
 ## 3. Defina o estilo
 
 Consulte [references/plataformas.md](references/plataformas.md) para escolher o ritmo e o tipo de voz.
+
+## 4. Ajuste o roteiro
+
+Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](references/roteiro.md).
