@@ -22,3 +22,11 @@ Pergunte apenas o que a pessoa ainda não contou:
 
 - Você não ouve o áudio. Escolha pelas informações de cada voz e peça para a pessoa ouvir as amostras.
 - Não ajude a imitar ou clonar a voz de uma pessoa real sem autorização.
+
+## 2. Estime a duração
+
+Se houver roteiro, salve em um arquivo de texto e rode, a partir da pasta desta skill:
+
+    python scripts/estimar_duracao.py roteiro.txt --ritmo normal
+
+Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa.

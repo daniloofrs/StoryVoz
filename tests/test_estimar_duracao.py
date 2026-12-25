@@ -1,0 +1,22 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from estimar_duracao import estimar
+
+
+class EstimarTest(unittest.TestCase):
+    def test_um_minuto_no_ritmo_normal(self):
+        self.assertEqual(estimar("oi " * 150), (150, 60))
+
+    def test_ritmo_rapido_dura_menos(self):
+        texto = "oi " * 100
+        self.assertLess(estimar(texto, "rapido")[1], estimar(texto, "lento")[1])
+
+    def test_roteiro_vazio(self):
+        self.assertEqual(estimar(""), (0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()
