@@ -18,6 +18,7 @@ def ajuste_para_meta(palavras, meta, ritmo="normal"):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("arquivo", help="arquivo de texto com o roteiro (UTF-8)")
     parser.add_argument("--ritmo", choices=RITMOS, default="normal")
@@ -26,7 +27,6 @@ def main():
     if args.meta is not None and args.meta <= 0:
         parser.error("--meta deve ser maior que zero")
 
-    sys.stdout.reconfigure(encoding="utf-8")
     with open(args.arquivo, encoding="utf-8-sig") as arquivo:
         palavras, segundos = estimar(arquivo.read(), args.ritmo)
     print(f"{palavras} palavras, cerca de {segundos} segundos ({args.ritmo})")
