@@ -66,6 +66,8 @@ def resumir(resposta, idioma="pt", local=None):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
     parser.add_argument("--local", help='por exemplo: en-US; use "" para não filtrar')
@@ -75,8 +77,6 @@ def main():
     parser.add_argument("--quantidade", type=int, default=20, help="máximo 100")
     args = parser.parse_args()
 
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:
         sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
