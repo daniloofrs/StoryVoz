@@ -1,5 +1,7 @@
 # StoryVoz
 
+![Testes](https://github.com/gabriellcs7/StoryVoz/actions/workflows/testes.yml/badge.svg)
+
 Skill para o Claude que ajuda a escolher a melhor narração com voz de IA para o seu vídeo (Reels, Shorts, YouTube).
 
 > Em desenvolvimento.
