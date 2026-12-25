@@ -49,6 +49,15 @@ class BuscarTest(unittest.TestCase):
             self.assertIn(f"language={idioma}", url)
             self.assertNotIn("locale", url)
 
+    def test_amostra_segue_o_idioma_escolhido(self):
+        voz = {"preview_url": "principal", "verified_languages": [
+            {"language": "pt", "locale": "pt-BR", "preview_url": "brasil"},
+            {"language": "es", "locale": "es-MX", "preview_url": "mexico"},
+        ]}
+        self.assertEqual(escolher_amostra(voz, "es"), ("mexico", "es"))
+        self.assertEqual(escolher_amostra(voz, "es", "es-MX"), ("mexico", "es-MX"))
+        self.assertEqual(escolher_amostra(voz, "it"), ("principal", "principal"))
+
 
 if __name__ == "__main__":
     unittest.main()
