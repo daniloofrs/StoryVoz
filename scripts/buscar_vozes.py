@@ -35,30 +35,32 @@ def montar_url(idioma="pt", sotaque_local=None, genero=None, idade=None,
     return f"{URL}?{urllib.parse.urlencode(preenchidos)}"
 
 
-def amostras_em_portugues(voz):
-    """Amostras verificadas em português que têm link para ouvir."""
+def amostras_no_idioma(voz, idioma):
+    """Amostras verificadas no idioma que têm link para ouvir."""
     return [
         item for item in voz.get("verified_languages") or []
-        if item.get("language") == "pt" and item.get("preview_url")
+        if item.get("language") == idioma and item.get("preview_url")
     ]
 
 
-def escolher_amostra(voz):
-    """Devolve (link, origem): prefere pt-BR, depois outro português."""
-    amostras = amostras_em_portugues(voz)
+def escolher_amostra(voz, idioma="pt", local=None):
+    """Devolve (link, origem): prefere o local pedido, depois o idioma."""
+    if local is None:
+        local = "pt-BR" if idioma == "pt" else ""
+    amostras = amostras_no_idioma(voz, idioma)
     for item in amostras:
-        if (item.get("locale") or "").lower().replace("_", "-") == "pt-br":
-            return item["preview_url"], "pt-BR"
+        if local and (item.get("locale") or "").lower().replace("_", "-") == local.lower():
+            return item["preview_url"], local
     if amostras:
-        return amostras[0]["preview_url"], "pt"
+        return amostras[0]["preview_url"], idioma
     return voz.get("preview_url"), "principal"
 
 
-def resumir(resposta):
+def resumir(resposta, idioma="pt", local=None):
     resumo = []
     for voz in resposta["voices"]:
         item = {campo: voz.get(campo) for campo in CAMPOS}
-        item["preview_url"], item["origem_amostra"] = escolher_amostra(voz)
+        item["preview_url"], item["origem_amostra"] = escolher_amostra(voz, idioma, local)
         resumo.append(item)
     return resumo
 
@@ -90,7 +92,7 @@ def main():
     except urllib.error.URLError as erro:
         sys.exit(f"Não foi possível conectar: {erro.reason}")
 
-    print(json.dumps(resumir(dados), ensure_ascii=False, indent=2))
+    print(json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
