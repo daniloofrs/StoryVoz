@@ -44,6 +44,7 @@ def main():
     args = parser.parse_args()
 
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     chave = os.environ.get("ELEVENLABS_API_KEY")
     if not chave:
         sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
