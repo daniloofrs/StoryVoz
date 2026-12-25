@@ -29,6 +29,14 @@ def montar_url(idioma="pt", sotaque_local="pt-BR", genero=None, idade=None,
     return f"{URL}?{urllib.parse.urlencode(preenchidos)}"
 
 
+def amostras_em_portugues(voz):
+    """Amostras verificadas em português que têm link para ouvir."""
+    return [
+        item for item in voz.get("verified_languages") or []
+        if item.get("language") == "pt" and item.get("preview_url")
+    ]
+
+
 def resumir(resposta):
     return [{campo: voz.get(campo) for campo in CAMPOS} for voz in resposta["voices"]]
 
