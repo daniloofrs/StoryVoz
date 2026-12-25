@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from estimar_duracao import estimar
+from estimar_duracao import ajuste_para_meta, estimar
 
 
 class EstimarTest(unittest.TestCase):
@@ -16,6 +16,11 @@ class EstimarTest(unittest.TestCase):
 
     def test_roteiro_vazio(self):
         self.assertEqual(estimar(""), (0, 0))
+
+    def test_meta_pede_cortar_ou_acrescentar(self):
+        self.assertEqual(ajuste_para_meta(100, 30), -25)
+        self.assertEqual(ajuste_para_meta(50, 30), 25)
+        self.assertEqual(ajuste_para_meta(75, 30), 0)
 
 
 if __name__ == "__main__":

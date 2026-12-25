@@ -12,16 +12,32 @@ def estimar(texto, ritmo="normal"):
     return palavras, segundos
 
 
+def ajuste_para_meta(palavras, meta, ritmo="normal"):
+    """Palavras a acrescentar (positivo) ou cortar (negativo)."""
+    return round(meta * RITMOS[ritmo] / 60) - palavras
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("arquivo", help="arquivo de texto com o roteiro (UTF-8)")
     parser.add_argument("--ritmo", choices=RITMOS, default="normal")
+    parser.add_argument("--meta", type=int, help="duração desejada em segundos")
     args = parser.parse_args()
+    if args.meta is not None and args.meta <= 0:
+        parser.error("--meta deve ser maior que zero")
 
     sys.stdout.reconfigure(encoding="utf-8")
     with open(args.arquivo, encoding="utf-8-sig") as arquivo:
         palavras, segundos = estimar(arquivo.read(), args.ritmo)
     print(f"{palavras} palavras, cerca de {segundos} segundos ({args.ritmo})")
+    if args.meta is not None:
+        ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
+        if ajuste > 0:
+            print(f"Para {args.meta} segundos, acrescente cerca de {ajuste} palavras.")
+        elif ajuste < 0:
+            print(f"Para {args.meta} segundos, corte cerca de {-ajuste} palavras.")
+        else:
+            print(f"O roteiro já está na meta de {args.meta} segundos.")
 
 
 if __name__ == "__main__":

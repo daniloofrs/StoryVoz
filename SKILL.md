@@ -31,6 +31,8 @@ Se houver roteiro, salve em um arquivo de texto e rode, a partir da pasta desta 
 
 Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa.
 
+Se a pessoa disser quanto tempo o vídeo deve ter, acrescente `--meta 30` (em segundos) e ajuste o roteiro conforme o resultado.
+
 ## 3. Defina o estilo
 
 Consulte [references/plataformas.md](references/plataformas.md) para escolher o ritmo e o tipo de voz.
