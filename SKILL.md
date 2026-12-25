@@ -5,7 +5,7 @@ description: Ajuda a escolher a melhor narração com voz de IA (ElevenLabs) par
 
 # StoryVoz
 
-Responda sempre em português do Brasil, em linguagem simples.
+Converse em português do Brasil, em linguagem simples, a não ser que a pessoa escreva em outro idioma. O roteiro ajustado fica no idioma da narração.
 
 ## 1. Entenda o vídeo
 
@@ -15,8 +15,9 @@ Pergunte apenas o que a pessoa ainda não contou:
 2. **Plataforma:** Reels, Shorts, TikTok ou YouTube longo.
 3. **Público:** para quem é o vídeo.
 4. **Tom:** por exemplo, animado, calmo, sério ou divertido.
-5. **Voz:** preferência de voz feminina, masculina ou tanto faz.
-6. **Uso:** é comercial (vende, divulga ou monetiza)?
+5. **Idioma da narração:** português, inglês, espanhol, francês ou italiano. Se não for dito, use o do roteiro.
+6. **Voz:** preferência de voz feminina, masculina ou tanto faz.
+7. **Uso:** é comercial (vende, divulga ou monetiza)?
 
 ## Limites
 
@@ -43,11 +44,13 @@ Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](refere
 
 ## 5. Busque as vozes
 
-    python scripts/buscar_vozes.py --genero female
+    python scripts/buscar_vozes.py --idioma pt --genero female
+
+Use `pt`, `en`, `es`, `fr` ou `it` em `--idioma`. Para um sotaque específico, acrescente `--local`, como `en-US` ou `es-MX`.
 
 A chave vem da variável de ambiente `ELEVENLABS_API_KEY`. Nunca peça que a pessoa cole a chave na conversa.
 
-Se a busca não trouxer nada, repita com `--local ""`. Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
+Se a busca não trouxer nada, repita sem filtro de local (`--local ""`). Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
 
 ## 6. Recomende
 
