@@ -8,14 +8,20 @@ import urllib.parse
 import urllib.request
 
 URL = "https://api.elevenlabs.io/v1/shared-voices"
+IDIOMAS = {
+    "pt": "português", "en": "inglês", "es": "espanhol",
+    "fr": "francês", "it": "italiano",
+}
 CAMPOS = (
     "voice_id", "name", "gender", "age", "accent", "locale", "descriptive",
     "use_case", "description", "preview_url", "free_users_allowed", "rate",
 )
 
 
-def montar_url(idioma="pt", sotaque_local="pt-BR", genero=None, idade=None,
+def montar_url(idioma="pt", sotaque_local=None, genero=None, idade=None,
                busca=None, quantidade=20):
+    if sotaque_local is None:
+        sotaque_local = "pt-BR" if idioma == "pt" else ""
     parametros = {
         "language": idioma,
         "locale": sotaque_local,
@@ -59,8 +65,8 @@ def resumir(resposta):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--idioma", default="pt")
-    parser.add_argument("--local", default="pt-BR", help='use "" para não filtrar')
+    parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
+    parser.add_argument("--local", help='por exemplo: en-US; use "" para não filtrar')
     parser.add_argument("--genero", choices=["male", "female"])
     parser.add_argument("--idade", help="por exemplo: young")
     parser.add_argument("--busca", help="termo livre")
