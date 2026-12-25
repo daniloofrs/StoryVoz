@@ -30,3 +30,7 @@ Se houver roteiro, salve em um arquivo de texto e rode, a partir da pasta desta 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal
 
 Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa.
+
+## 3. Defina o estilo
+
+Consulte [references/plataformas.md](references/plataformas.md) para escolher o ritmo e o tipo de voz.
