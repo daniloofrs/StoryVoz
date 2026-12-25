@@ -1,0 +1,12 @@
+# Chaves de API nunca vao para o repositorio
+.env
+.env.*
+!.env.example
+
+# Arquivos de audio gerados ou baixados
+*.mp3
+*.wav
+
+# Sistema
+.DS_Store
+Thumbs.db
