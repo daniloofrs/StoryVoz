@@ -46,3 +46,7 @@ Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](refere
 A chave vem da variável de ambiente `ELEVENLABS_API_KEY`. Nunca peça que a pessoa cole a chave na conversa.
 
 Se a busca não trouxer nada, repita com `--local ""`. Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
+
+## 6. Recomende
+
+Siga o formato de [references/recomendacao.md](references/recomendacao.md).
