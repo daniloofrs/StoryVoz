@@ -84,6 +84,20 @@ Salve a busca com `--saida vozes.json`, deixe no arquivo só as vozes que você 
 
 Salve os dois arquivos fora da pasta da skill.
 
+## Gere o áudio (só se a pessoa pedir)
+
+Na ElevenLabs, que gasta créditos:
+
+    python scripts/gerar_audio.py roteiro.txt --voz VOICE_ID --saida narracao.mp3
+
+Sem `--confirmar` o script só mostra o tamanho do texto. Mostre isso à pessoa e só acrescente `--confirmar` depois que ela concordar.
+
+No Voice Studio, com o programa aberto:
+
+    python scripts/gerar_audio.py roteiro.txt --ferramenta voicestudio --saida narracao.mp3
+
+Sem `--voz`, ele usa a voz padrão. Antes de gerar, valem o aviso de licença e as regras de clonagem.
+
 ## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
