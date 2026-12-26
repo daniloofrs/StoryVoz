@@ -110,6 +110,10 @@ Antes de gerar, pergunte qual a pessoa prefere:
 
 Se ela já tiver dito qual quer, não pergunte de novo. Depois de ouvir, ela pode pedir outras a qualquer momento.
 
+## Palavras faladas errado
+
+Se a pessoa disser que uma palavra, nome ou sigla saiu errado, ensine a pronúncia seguindo [references/pronuncia.md](references/pronuncia.md) e gere de novo.
+
 ## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
