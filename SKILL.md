@@ -96,7 +96,7 @@ No Voice Studio, com o programa aberto:
 
     python scripts/gerar_audio.py roteiro.txt --ferramenta voicestudio --saida narracao.mp3
 
-Sem `--voz`, ele usa a voz padrão. Antes de gerar, valem o aviso de licença e as regras de clonagem.
+Informe o idioma com `--idioma`. Sem `--voz`, ele usa a voz padrão, que pode soar artificial. Se a pessoa reclamar, siga a parte sobre voz robótica em [references/voicestudio.md](references/voicestudio.md). Antes de gerar, valem o aviso de licença e as regras de clonagem.
 
 ## 7. Recomende
 
