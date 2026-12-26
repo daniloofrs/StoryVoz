@@ -12,6 +12,9 @@ ELEVENLABS = "https://api.elevenlabs.io"
 VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
 # Semente das duas vozes preferidas no teste de escuta em português.
 SEMENTE_PADRAO = 2
+PERFIS_URL = "http://127.0.0.1:3900/profiles"
+# Perfis opcionais que a pessoa pode criar no próprio Voice Studio.
+PERFIS = {"female": "StoryVoz Feminina", "male": "StoryVoz Masculina"}
 LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
 
@@ -55,6 +58,25 @@ def nomes_de_saida(saida, quantidade):
     return [f"{base}-{n}{extensao}" for n in range(1, quantidade + 1)]
 
 
+def escolher_voz(voz, genero, idioma, existentes):
+    """Troca a voz padrão pelo perfil da StoryVoz, se ele existir.
+
+    As referências são em português, por isso não valem para outros idiomas.
+    """
+    perfil = PERFIS[genero]
+    if voz == "default" and idioma == "pt" and perfil in existentes:
+        return perfil
+    return voz
+
+
+def listar_perfis():
+    try:
+        with urllib.request.urlopen(PERFIS_URL, timeout=30) as resposta:
+            return {perfil["name"] for perfil in json.load(resposta)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()  # sem a lista, segue com a voz padrão
+
+
 def baixar(pedido):
     with urllib.request.urlopen(pedido, timeout=300) as resposta:
         return resposta.read()
@@ -72,6 +94,8 @@ def main():
                         help="idioma do roteiro (usado no Voice Studio)")
     parser.add_argument("--genero", choices=["female", "male"], default="female",
                         help="tipo da voz padrão do Voice Studio")
+    parser.add_argument("--sem-perfil", action="store_true",
+                        help="ignora os perfis StoryVoz do Voice Studio")
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
@@ -101,13 +125,18 @@ def main():
         if not chave:
             sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
 
+    voz = args.voz
+    if args.ferramenta == "voicestudio" and not args.sem_perfil:
+        voz = escolher_voz(voz, args.genero, args.idioma, listar_perfis())
+        if voz != args.voz:
+            print(f"Usando o perfil {voz}")
     if args.variacoes == 1:
         lista = [args.semente]
     else:
         lista = sementes(args.variacoes, SEMENTE_PADRAO if args.semente is None else args.semente)
     try:
         for saida, semente in zip(saidas, lista):
-            pedido = montar_pedido(texto, args.voz, chave, args.ferramenta,
+            pedido = montar_pedido(texto, voz, chave, args.ferramenta,
                                    args.idioma, semente, args.genero)
             audio = baixar(pedido)
             with open(saida, "wb") as arquivo:
