@@ -75,6 +75,7 @@ def main():
     parser.add_argument("--idade", help="por exemplo: young")
     parser.add_argument("--busca", help="termo livre")
     parser.add_argument("--quantidade", type=int, default=20, help="máximo 100")
+    parser.add_argument("--saida", help="salva o resultado em um arquivo JSON")
     args = parser.parse_args()
 
     chave = os.environ.get("ELEVENLABS_API_KEY")
@@ -92,7 +93,13 @@ def main():
     except urllib.error.URLError as erro:
         sys.exit(f"Não foi possível conectar: {erro.reason}")
 
-    print(json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2))
+    resultado = json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2)
+    if args.saida:
+        with open(args.saida, "w", encoding="utf-8") as arquivo:
+            arquivo.write(resultado)
+        print(f"Resultado salvo em {args.saida}")
+    else:
+        print(resultado)
 
 
 if __name__ == "__main__":
