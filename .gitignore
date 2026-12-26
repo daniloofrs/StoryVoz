@@ -13,3 +13,8 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# Gravacoes de voz
+*.m4a
+*.flac
+*.ogg
