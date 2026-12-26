@@ -17,3 +17,11 @@ A pessoa instala por conta própria, pela [página de versões](https://github.c
 Oriente a pessoa a usar a tela do programa: escolher ou criar a voz, colar o roteiro ajustado, gerar e ouvir.
 
 Esta skill ainda não controla o Voice Studio automaticamente.
+
+## Licença: avise antes de gerar
+
+A licença do programa (AGPL-3.0) **não vale para os modelos de voz**. Cada modelo tem a sua.
+
+- O modelo padrão, OmniVoice, é **não comercial** (CC-BY-NC). Não serve para anúncio, divulgação de negócio ou vídeo monetizado.
+- Para uso comercial, a pessoa precisa conferir a licença do modelo no Model Manager. O [inventário do projeto](https://github.com/debpalash/VoiceStudio/blob/main/docs/licensing/model-inventory.md) não marcava nenhum como liberado para uso comercial.
+- Se o vídeo for comercial e não houver modelo com licença clara, não recomende o Voice Studio para ele. Diga isso e sugira um plano pago da ElevenLabs.
