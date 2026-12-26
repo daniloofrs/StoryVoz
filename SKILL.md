@@ -76,6 +76,14 @@ A chave vem da variável de ambiente `ELEVENLABS_API_KEY`. Nunca peça que a pes
 
 Se a busca não trouxer nada, repita sem filtro de local (`--local ""`). Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
 
+## Página comparativa (se a pessoa quiser ouvir lado a lado)
+
+Salve a busca com `--saida vozes.json`, deixe no arquivo só as vozes que você vai recomendar e rode:
+
+    python scripts/pagina_comparativa.py vozes.json --saida vozes.html
+
+Salve os dois arquivos fora da pasta da skill.
+
 ## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
