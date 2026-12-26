@@ -1,0 +1,27 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from gerar_audio import montar_pedido
+
+
+class AudioTest(unittest.TestCase):
+    def test_elevenlabs_envia_chave_e_modelo(self):
+        pedido = montar_pedido("Olá", "abc", "chave-falsa")
+        self.assertTrue(pedido.full_url.startswith("https://api.elevenlabs.io/"))
+        self.assertEqual(pedido.get_header("Xi-api-key"), "chave-falsa")
+        self.assertEqual(json.loads(pedido.data)["model_id"], "eleven_multilingual_v2")
+
+    def test_voicestudio_fica_no_computador_e_sem_chave(self):
+        pedido = montar_pedido("Olá", "default", "chave-falsa", "voicestudio")
+        self.assertTrue(pedido.full_url.startswith("http://127.0.0.1:3900/"))
+        self.assertIsNone(pedido.get_header("Xi-api-key"))
+
+    def test_nome_da_voz_nao_altera_o_caminho(self):
+        self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
+
+
+if __name__ == "__main__":
+    unittest.main()
