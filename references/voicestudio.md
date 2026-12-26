@@ -18,6 +18,10 @@ Oriente a pessoa a usar a tela do programa: escolher ou criar a voz, colar o rot
 
 Com o programa aberto, a skill também pode gerar o MP3 com `scripts/gerar_audio.py --ferramenta voicestudio`, pela API local na porta 3900. As vozes disponíveis aparecem em http://127.0.0.1:3900/elevenlabs/v1/voices.
 
+## Configuração preferida
+
+Em um teste de escuta em português, a que soou melhor foi: voz padrão descrita como feminina e jovem, 32 passos e semente 2. O script já usa isso. Foi a avaliação de uma pessoa com uma frase: com outro texto, a melhor tentativa pode mudar. A voz masculina ainda não foi testada.
+
 ## Se a voz soar robótica ou errar palavras
 
 1. **Informe o idioma** do roteiro em `--idioma`.
