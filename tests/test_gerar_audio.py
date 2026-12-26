@@ -54,6 +54,12 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(escolher_voz("outra", "female", "pt", perfis), "outra")
         self.assertEqual(escolher_voz("default", "female", "en", perfis), "default")
 
+    def test_voz_descrita_substitui_a_preferida(self):
+        pedido = montar_pedido("Olá", "default", ferramenta="voicestudio", genero="male",
+                               descricao="female, elderly")
+        corpo = json.loads(pedido.data)
+        self.assertEqual((corpo["instruct"], corpo["language"]), ("female, elderly", "pt"))
+
     def test_nome_da_voz_nao_altera_o_caminho(self):
         self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
 
