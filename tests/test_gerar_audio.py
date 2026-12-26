@@ -23,6 +23,16 @@ class AudioTest(unittest.TestCase):
         corpo = json.loads(montar_pedido("Olá", "default", ferramenta="voicestudio", semente=7).data)
         self.assertEqual((corpo["language"], corpo["num_step"], corpo["seed"]), ("pt", 32, 7))
 
+    def test_voz_padrao_usa_a_configuracao_preferida(self):
+        corpo = json.loads(montar_pedido("Olá", "default", ferramenta="voicestudio").data)
+        self.assertEqual(corpo["instruct"], "female, young adult, moderate pitch")
+        self.assertEqual(corpo["seed"], 2)
+
+    def test_voz_clonada_nao_recebe_descricao(self):
+        corpo = json.loads(montar_pedido("Olá", "minha-voz", ferramenta="voicestudio").data)
+        self.assertNotIn("instruct", corpo)
+        self.assertNotIn("seed", corpo)
+
     def test_nome_da_voz_nao_altera_o_caminho(self):
         self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
 
