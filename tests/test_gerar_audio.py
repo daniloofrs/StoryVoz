@@ -28,6 +28,12 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(corpo["instruct"], "female, young adult, moderate pitch")
         self.assertEqual(corpo["seed"], 2)
 
+    def test_voz_masculina_usa_a_configuracao_preferida(self):
+        corpo = json.loads(montar_pedido("Olá", "default", ferramenta="voicestudio", genero="male").data)
+        self.assertEqual(corpo["seed"], 2)
+        for campo in ("instruct", "language", "num_step"):
+            self.assertNotIn(campo, corpo)
+
     def test_voz_clonada_nao_recebe_descricao(self):
         corpo = json.loads(montar_pedido("Olá", "minha-voz", ferramenta="voicestudio").data)
         self.assertNotIn("instruct", corpo)
