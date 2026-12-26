@@ -42,7 +42,17 @@ Consulte [references/plataformas.md](references/plataformas.md) para escolher o 
 
 Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](references/roteiro.md).
 
-## 5. Busque as vozes
+## 5. Escolha a ferramenta
+
+Indique primeiro a **ElevenLabs** e pergunte se a pessoa tem assinatura paga.
+
+- **Tem assinatura:** siga os passos 6 e 7.
+- **Não tem:** ofereça o **Voice Studio**, seguindo [references/voicestudio.md](references/voicestudio.md). Confira o aviso de licença antes, principalmente se o uso for comercial.
+- **Quer clonar a própria voz:** siga também [references/clonagem.md](references/clonagem.md).
+
+Se a pessoa já disser qual ferramenta quer, respeite a escolha.
+
+## 6. Busque as vozes
 
     python scripts/buscar_vozes.py --idioma pt --genero female
 
@@ -52,6 +62,6 @@ A chave vem da variável de ambiente `ELEVENLABS_API_KEY`. Nunca peça que a pes
 
 Se a busca não trouxer nada, repita sem filtro de local (`--local ""`). Se não houver chave ou a busca falhar, indique a [biblioteca de vozes](https://elevenlabs.io/app/voice-library) com os filtros a usar. Não invente vozes.
 
-## 6. Recomende
+## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
