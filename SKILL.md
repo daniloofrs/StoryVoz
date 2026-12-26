@@ -106,6 +106,8 @@ Antes de gerar, pergunte qual a pessoa prefere:
 2. **Narração padrão masculina** (`--genero male`).
 3. **Outra narração:** pergunte como ela imagina a voz e siga [references/outras-vozes.md](references/outras-vozes.md).
 
+4. **A minha própria voz:** siga [references/clonar-minha-voz.md](references/clonar-minha-voz.md). Faça o passo a passo com a pessoa e, com o perfil criado, gere a narração.
+
 Se ela já tiver dito qual quer, não pergunte de novo. Depois de ouvir, ela pode pedir outras a qualquer momento.
 
 ## 7. Recomende
