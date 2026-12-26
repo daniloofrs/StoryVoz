@@ -20,7 +20,12 @@ Com o programa aberto, a skill também pode gerar o MP3 com `scripts/gerar_audio
 
 ## Configuração preferida
 
-Em um teste de escuta em português, a que soou melhor foi: voz padrão descrita como feminina e jovem, 32 passos e semente 2. O script já usa isso. Foi a avaliação de uma pessoa com uma frase: com outro texto, a melhor tentativa pode mudar. A voz masculina ainda não foi testada.
+Em um teste de escuta em português, as preferidas foram estas, e o script já as usa:
+
+- **Feminina** (`--genero female`, o padrão): voz descrita como feminina e jovem, 32 passos e semente 2.
+- **Masculina** (`--genero male`): só o texto e a semente 2.
+
+Foi a avaliação de uma pessoa com uma frase. Na masculina nada pede uma voz de homem, então com outro texto o timbre pode mudar: ouça antes de usar.
 
 ## Se a voz soar robótica ou errar palavras
 
