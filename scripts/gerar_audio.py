@@ -19,7 +19,7 @@ LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
 
 def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
-                  idioma="pt", semente=None, genero="female"):
+                  idioma="pt", semente=None, genero="female", descricao=None):
     cabecalhos = {"Content-Type": "application/json"}
     if ferramenta == "elevenlabs":
         url = f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
@@ -40,6 +40,9 @@ def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
             if genero == "male" and idioma == "pt":
                 for campo in ("instruct", "language", "num_step"):
                     del corpo[campo]
+            # Uma voz descrita pela pessoa substitui as preferidas.
+            if descricao:
+                corpo.update(instruct=descricao, language=idioma, num_step=32)
     if semente is not None:
         corpo["seed"] = semente
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
@@ -96,6 +99,8 @@ def main():
                         help="tipo da voz padrão do Voice Studio")
     parser.add_argument("--sem-perfil", action="store_true",
                         help="ignora os perfis StoryVoz do Voice Studio")
+    parser.add_argument("--descricao",
+                        help='outra voz, como "male, middle-aged, low pitch" (só no Voice Studio)')
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
@@ -126,7 +131,7 @@ def main():
             sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
 
     voz = args.voz
-    if args.ferramenta == "voicestudio" and not args.sem_perfil:
+    if args.ferramenta == "voicestudio" and not (args.sem_perfil or args.descricao):
         voz = escolher_voz(voz, args.genero, args.idioma, listar_perfis())
         if voz != args.voz:
             print(f"Usando o perfil {voz}")
@@ -137,7 +142,8 @@ def main():
     try:
         for saida, semente in zip(saidas, lista):
             pedido = montar_pedido(texto, voz, chave, args.ferramenta,
-                                   args.idioma, semente, args.genero)
+                                   args.idioma, semente, args.genero,
+                                   args.descricao)
             audio = baixar(pedido)
             with open(saida, "wb") as arquivo:
                 arquivo.write(audio)
