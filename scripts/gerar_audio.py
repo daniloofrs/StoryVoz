@@ -1,4 +1,4 @@
-"""Gera a narração em MP3 pela ElevenLabs."""
+"""Gera a narração em MP3 pela ElevenLabs ou pelo Voice Studio local."""
 import argparse
 import json
 import os
@@ -8,12 +8,19 @@ import urllib.parse
 import urllib.request
 
 ELEVENLABS = "https://api.elevenlabs.io"
+# O Voice Studio aceita o mesmo formato de pedido, no próprio computador.
+VOICESTUDIO = "http://127.0.0.1:3900/elevenlabs"
+LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
 
-def montar_pedido(texto, voz, chave):
-    url = f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
-    corpo = {"text": texto, "model_id": "eleven_multilingual_v2"}
-    cabecalhos = {"Content-Type": "application/json", "xi-api-key": chave}
+def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs"):
+    base = ELEVENLABS if ferramenta == "elevenlabs" else VOICESTUDIO
+    url = f"{base}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
+    corpo = {"text": texto}
+    cabecalhos = {"Content-Type": "application/json"}
+    if ferramenta == "elevenlabs":
+        corpo["model_id"] = "eleven_multilingual_v2"
+        cabecalhos["xi-api-key"] = chave
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
 
 
@@ -27,7 +34,8 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("arquivo", help="roteiro em texto (UTF-8)")
-    parser.add_argument("--voz", required=True, help="voice_id")
+    parser.add_argument("--ferramenta", choices=LIMITES, default="elevenlabs")
+    parser.add_argument("--voz", default="default", help="voice_id (obrigatório na ElevenLabs)")
     parser.add_argument("--saida", default="narracao.mp3")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     args = parser.parse_args()
@@ -38,19 +46,28 @@ def main():
         sys.exit("O roteiro está vazio.")
     if os.path.exists(args.saida):
         sys.exit(f"{args.saida} já existe. Escolha outro nome em --saida.")
-    if len(texto) > 10000:
-        sys.exit("Roteiro longo demais: o limite é de 10000 caracteres.")
-    if not args.confirmar:
-        sys.exit(f"Isso vai gastar créditos ({len(texto)} caracteres). Rode de novo com --confirmar.")
-    chave = os.environ.get("ELEVENLABS_API_KEY")
-    if not chave:
-        sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
+    limite = LIMITES[args.ferramenta]
+    if len(texto) > limite:
+        sys.exit(f"Roteiro longo demais: o limite é de {limite} caracteres.")
+    chave = None
+    if args.ferramenta == "elevenlabs":
+        if args.voz == "default":
+            sys.exit("Informe a voz com --voz.")
+        if not args.confirmar:
+            sys.exit(f"Isso vai gastar créditos ({len(texto)} caracteres). Rode de novo com --confirmar.")
+        chave = os.environ.get("ELEVENLABS_API_KEY")
+        if not chave:
+            sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
 
     try:
-        audio = baixar(montar_pedido(texto, args.voz, chave))
+        audio = baixar(montar_pedido(texto, args.voz, chave, args.ferramenta))
     except urllib.error.HTTPError as erro:
+        if args.ferramenta == "voicestudio":
+            sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira o nome da voz.")
         sys.exit(f"A ElevenLabs recusou o pedido (HTTP {erro.code}). Se a voz é da biblioteca, adicione-a em My Voices e confira o plano.")
     except urllib.error.URLError as erro:
+        if args.ferramenta == "voicestudio":
+            sys.exit("Não encontrei o Voice Studio. Abra o programa e tente de novo.")
         sys.exit(f"Não foi possível conectar: {erro.reason}")
 
     with open(args.saida, "wb") as arquivo:
