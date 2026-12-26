@@ -50,6 +50,14 @@ Indique primeiro a **ElevenLabs** e pergunte se a pessoa tem assinatura paga.
 - **Não tem:** ofereça o **Voice Studio**, seguindo [references/voicestudio.md](references/voicestudio.md). Confira o aviso de licença antes, principalmente se o uso for comercial.
 - **Quer clonar a própria voz:** siga também [references/clonagem.md](references/clonagem.md).
 
+**Sem assinatura e com uso comercial:** não deixe a pessoa sem saída. Explique que o modelo padrão do Voice Studio não serve e apresente as opções:
+
+1. Assinar um plano pago da ElevenLabs, depois de conferir os termos.
+2. Usar no Voice Studio um modelo cuja licença permita uso comercial, conferida pela própria pessoa.
+3. Gravar a narração com a própria voz, sem IA.
+
+Entregue o roteiro ajustado em qualquer caso.
+
 Se a pessoa já disser qual ferramenta quer, respeite a escolha.
 
 ## 6. Busque as vozes
