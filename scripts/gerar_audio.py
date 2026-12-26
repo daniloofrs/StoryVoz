@@ -38,6 +38,19 @@ def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
 
 
+def sementes(quantidade, primeira=SEMENTE_PADRAO):
+    """A primeira é a preferida; as demais dão outras versões."""
+    outras = [n for n in range(1, quantidade + 1) if n != primeira]
+    return [primeira] + outras[:quantidade - 1]
+
+
+def nomes_de_saida(saida, quantidade):
+    if quantidade == 1:
+        return [saida]
+    base, extensao = os.path.splitext(saida)
+    return [f"{base}-{n}{extensao}" for n in range(1, quantidade + 1)]
+
+
 def baixar(pedido):
     with urllib.request.urlopen(pedido, timeout=300) as resposta:
         return resposta.read()
@@ -57,14 +70,20 @@ def main():
                         help="tipo da voz padrão do Voice Studio")
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
+    parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
+                        help="versões para escolher (só no Voice Studio)")
     args = parser.parse_args()
+    if args.variacoes > 1 and args.ferramenta == "elevenlabs":
+        parser.error("--variacoes é só para o Voice Studio, para não gastar créditos à toa")
 
     with open(args.arquivo, encoding="utf-8-sig") as arquivo:
         texto = arquivo.read().strip()
     if not texto:
         sys.exit("O roteiro está vazio.")
-    if os.path.exists(args.saida):
-        sys.exit(f"{args.saida} já existe. Escolha outro nome em --saida.")
+    saidas = nomes_de_saida(args.saida, args.variacoes)
+    for saida in saidas:
+        if os.path.exists(saida):
+            sys.exit(f"{saida} já existe. Escolha outro nome em --saida.")
     limite = LIMITES[args.ferramenta]
     if len(texto) > limite:
         sys.exit(f"Roteiro longo demais: o limite é de {limite} caracteres.")
@@ -78,9 +97,18 @@ def main():
         if not chave:
             sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
 
+    if args.variacoes == 1:
+        lista = [args.semente]
+    else:
+        lista = sementes(args.variacoes, SEMENTE_PADRAO if args.semente is None else args.semente)
     try:
-        audio = baixar(montar_pedido(texto, args.voz, chave, args.ferramenta,
-                                     args.idioma, args.semente, args.genero))
+        for saida, semente in zip(saidas, lista):
+            pedido = montar_pedido(texto, args.voz, chave, args.ferramenta,
+                                   args.idioma, semente, args.genero)
+            audio = baixar(pedido)
+            with open(saida, "wb") as arquivo:
+                arquivo.write(audio)
+            print(f"Narração salva em {saida}")
     except urllib.error.HTTPError as erro:
         if args.ferramenta == "voicestudio":
             sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira o nome da voz.")
@@ -89,10 +117,6 @@ def main():
         if args.ferramenta == "voicestudio":
             sys.exit("Não encontrei o Voice Studio. Abra o programa e tente de novo.")
         sys.exit(f"Não foi possível conectar: {erro.reason}")
-
-    with open(args.saida, "wb") as arquivo:
-        arquivo.write(audio)
-    print(f"Narração salva em {args.saida}")
 
 
 if __name__ == "__main__":
