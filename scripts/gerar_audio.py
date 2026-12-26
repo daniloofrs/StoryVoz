@@ -8,19 +8,26 @@ import urllib.parse
 import urllib.request
 
 ELEVENLABS = "https://api.elevenlabs.io"
-# O Voice Studio aceita o mesmo formato de pedido, no próprio computador.
-VOICESTUDIO = "http://127.0.0.1:3900/elevenlabs"
+# API local do Voice Studio (formato compatível com a da OpenAI).
+VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
 LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
 
-def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs"):
-    base = ELEVENLABS if ferramenta == "elevenlabs" else VOICESTUDIO
-    url = f"{base}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
-    corpo = {"text": texto}
+def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
+                  idioma="pt", semente=None):
     cabecalhos = {"Content-Type": "application/json"}
     if ferramenta == "elevenlabs":
-        corpo["model_id"] = "eleven_multilingual_v2"
+        url = f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
+        corpo = {"text": texto, "model_id": "eleven_multilingual_v2"}
         cabecalhos["xi-api-key"] = chave
+    else:
+        url = VOICESTUDIO
+        # Sem o idioma, o sotaque fica por conta do modelo. 32 passos é o
+        # nível de qualidade documentado (o padrão do programa é 16).
+        corpo = {"model": "tts-1", "input": texto, "voice": voz,
+                 "response_format": "mp3", "language": idioma, "num_step": 32}
+    if semente is not None:
+        corpo["seed"] = semente
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
 
 
@@ -37,6 +44,9 @@ def main():
     parser.add_argument("--ferramenta", choices=LIMITES, default="elevenlabs")
     parser.add_argument("--voz", default="default", help="voice_id (obrigatório na ElevenLabs)")
     parser.add_argument("--saida", default="narracao.mp3")
+    parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], default="pt",
+                        help="idioma do roteiro (usado no Voice Studio)")
+    parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     args = parser.parse_args()
 
@@ -60,7 +70,8 @@ def main():
             sys.exit("Defina a variável de ambiente ELEVENLABS_API_KEY.")
 
     try:
-        audio = baixar(montar_pedido(texto, args.voz, chave, args.ferramenta))
+        audio = baixar(montar_pedido(texto, args.voz, chave, args.ferramenta,
+                                     args.idioma, args.semente))
     except urllib.error.HTTPError as erro:
         if args.ferramenta == "voicestudio":
             sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira o nome da voz.")
