@@ -20,6 +20,12 @@ Skill para o Claude que ajuda a escolher a melhor narração com voz de IA para 
 
 Clone apenas a sua voz ou a de quem autorizou.
 
+## Também faz
+
+- Legendas `.srt` a partir do roteiro.
+- Página para ouvir e comparar as vozes.
+- Narração em MP3 pela ElevenLabs (com sua confirmação) ou pelo Voice Studio.
+
 ## Idiomas
 
 Português, inglês, espanhol, francês e italiano.
