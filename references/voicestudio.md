@@ -27,6 +27,12 @@ Em um teste de escuta em português, as preferidas foram estas, e o script já a
 
 Foi a avaliação de uma pessoa com uma frase. Na masculina nada pede uma voz de homem, então com outro texto o timbre pode mudar: ouça antes de usar.
 
+## Perfis StoryVoz (opcional)
+
+Se o Voice Studio tiver perfis chamados **StoryVoz Feminina** ou **StoryVoz Masculina**, o script os usa no lugar da voz padrão, em português, para manter o timbre entre um texto e outro. Sem eles, vale a configuração preferida acima. Para ignorar os perfis, use `--sem-perfil`.
+
+Para criar um, gere um áudio de que a pessoa goste e salve no programa como perfil de voz, com um desses nomes e o texto falado no áudio.
+
 ## Se a voz soar robótica ou errar palavras
 
 1. **Informe o idioma** do roteiro em `--idioma`.

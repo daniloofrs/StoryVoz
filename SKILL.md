@@ -96,7 +96,7 @@ No Voice Studio, com o programa aberto:
 
     python scripts/gerar_audio.py roteiro.txt --ferramenta voicestudio --saida narracao.mp3
 
-Informe o idioma com `--idioma` e use `--variacoes 3`: peça para a pessoa ouvir e escolher a que soar mais natural, começando pela primeira. Para voz masculina, use `--genero male`. Se ela escolher uma, siga com essa. Sem `--voz`, ele usa a voz padrão, que pode soar artificial. Se a pessoa reclamar, siga a parte sobre voz robótica em [references/voicestudio.md](references/voicestudio.md). Antes de gerar, valem o aviso de licença e as regras de clonagem.
+Informe o idioma com `--idioma` e use `--variacoes 3`: peça para a pessoa ouvir e escolher a que soar mais natural, começando pela primeira. Para voz masculina, use `--genero male`. Perfis chamados StoryVoz Feminina ou Masculina no Voice Studio são usados automaticamente. Se ela escolher uma, siga com essa. Sem `--voz`, ele usa a voz padrão, que pode soar artificial. Se a pessoa reclamar, siga a parte sobre voz robótica em [references/voicestudio.md](references/voicestudio.md). Antes de gerar, valem o aviso de licença e as regras de clonagem.
 
 ## 7. Recomende
 
