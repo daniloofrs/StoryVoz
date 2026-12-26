@@ -22,7 +22,8 @@ Clone apenas a sua voz ou a de quem autorizou.
 
 ## Também faz
 
-- Legendas `.srt` a partir do roteiro.
+- Legendas `.srt` a partir do roteiro, sincronizadas com o áudio quando há `ffmpeg`.
+- Dicionário de pronúncia para nomes e siglas.
 - Página para ouvir e comparar as vozes.
 - Narração em MP3 pela ElevenLabs (com sua confirmação) ou pelo Voice Studio.
 

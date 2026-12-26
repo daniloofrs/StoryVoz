@@ -46,7 +46,7 @@ Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](refere
 
     python scripts/gerar_legendas.py roteiro.txt --duracao 15 --saida legendas.srt
 
-Use o roteiro ajustado. Se já houver o áudio, informe em `--duracao` o tempo real dele. Avise que os tempos são aproximados e devem ser conferidos no editor. Salve na pasta que a pessoa escolher.
+Use o roteiro ajustado. Se já houver o áudio, troque `--duracao` por `--audio narracao.mp3`, que acerta os tempos pelas pausas (precisa do ffmpeg). Se o roteiro mudar ou outra versão do áudio for escolhida, gere as legendas de novo. Avise que os tempos são aproximados e devem ser conferidos no editor. Salve na pasta que a pessoa escolher.
 
 ## 5. Escolha a ferramenta
 
