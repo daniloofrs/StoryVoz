@@ -42,6 +42,12 @@ Consulte [references/plataformas.md](references/plataformas.md) para escolher o 
 
 Ofereça uma versão adaptada para fala, seguindo [references/roteiro.md](references/roteiro.md).
 
+## Legendas (se a pessoa quiser)
+
+    python scripts/gerar_legendas.py roteiro.txt --duracao 15 --saida legendas.srt
+
+Use o roteiro ajustado. Se já houver o áudio, informe em `--duracao` o tempo real dele. Avise que os tempos são aproximados e devem ser conferidos no editor. Salve na pasta que a pessoa escolher.
+
 ## 5. Escolha a ferramenta
 
 Indique primeiro a **ElevenLabs** e pergunte se a pessoa tem assinatura paga.
