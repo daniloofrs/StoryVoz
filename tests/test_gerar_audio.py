@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from gerar_audio import montar_pedido, nomes_de_saida, sementes
+from gerar_audio import escolher_voz, montar_pedido, nomes_de_saida, sementes
 
 
 class AudioTest(unittest.TestCase):
@@ -43,6 +43,16 @@ class AudioTest(unittest.TestCase):
         self.assertEqual(sementes(3), [2, 1, 3])
         self.assertEqual(nomes_de_saida("n.mp3", 2), ["n-1.mp3", "n-2.mp3"])
         self.assertEqual(nomes_de_saida("n.mp3", 1), ["n.mp3"])
+
+    def test_usa_o_perfil_quando_existe(self):
+        perfis = {"StoryVoz Feminina"}
+        self.assertEqual(escolher_voz("default", "female", "pt", perfis), "StoryVoz Feminina")
+        self.assertEqual(escolher_voz("default", "male", "pt", perfis), "default")
+
+    def test_perfil_nao_passa_por_cima_da_escolha(self):
+        perfis = {"StoryVoz Feminina"}
+        self.assertEqual(escolher_voz("outra", "female", "pt", perfis), "outra")
+        self.assertEqual(escolher_voz("default", "female", "en", perfis), "default")
 
     def test_nome_da_voz_nao_altera_o_caminho(self):
         self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
