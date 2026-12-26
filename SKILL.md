@@ -26,13 +26,13 @@ Pergunte apenas o que a pessoa ainda não contou:
 
 ## 2. Estime a duração
 
-Se houver roteiro, salve em um arquivo de texto e rode, a partir da pasta desta skill:
+Se houver roteiro, salve em um arquivo na pasta temporária do sistema, nunca dentro da pasta da skill. Rode a partir da pasta desta skill, trocando `roteiro.txt` pelo caminho completo do arquivo:
 
     python scripts/estimar_duracao.py roteiro.txt --ritmo normal
 
 Os ritmos são `lento`, `normal` e `rapido`. O resultado é uma estimativa, calculada da mesma forma para todos os idiomas. Fora do português, avise que a margem de erro pode ser maior.
 
-Se a pessoa disser quanto tempo o vídeo deve ter, acrescente `--meta 30` (em segundos) e ajuste o roteiro conforme o resultado.
+Se a pessoa disser quanto tempo o vídeo deve ter, acrescente `--meta 30` (em segundos) e ajuste o roteiro conforme o resultado. Depois, rode de novo no texto ajustado para confirmar a duração.
 
 ## 3. Defina o estilo
 
