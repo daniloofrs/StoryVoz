@@ -19,6 +19,10 @@ class AudioTest(unittest.TestCase):
         self.assertTrue(pedido.full_url.startswith("http://127.0.0.1:3900/"))
         self.assertIsNone(pedido.get_header("Xi-api-key"))
 
+    def test_voicestudio_informa_idioma_e_qualidade(self):
+        corpo = json.loads(montar_pedido("Olá", "default", ferramenta="voicestudio", semente=7).data)
+        self.assertEqual((corpo["language"], corpo["num_step"], corpo["seed"]), ("pt", 32, 7))
+
     def test_nome_da_voz_nao_altera_o_caminho(self):
         self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
 
