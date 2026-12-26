@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from estimar_duracao import ajuste_para_meta, estimar
+from estimar_duracao import ajuste_para_meta, contar, estimar
 
 
 class EstimarTest(unittest.TestCase):
@@ -21,6 +21,10 @@ class EstimarTest(unittest.TestCase):
         self.assertEqual(ajuste_para_meta(100, 30), -25)
         self.assertEqual(ajuste_para_meta(50, 30), 25)
         self.assertEqual(ajuste_para_meta(75, 30), 0)
+
+    def test_singular_e_plural(self):
+        self.assertEqual(contar(1), "1 palavra")
+        self.assertEqual(contar(2), "2 palavras")
 
 
 if __name__ == "__main__":

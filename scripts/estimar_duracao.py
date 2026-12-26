@@ -17,6 +17,10 @@ def ajuste_para_meta(palavras, meta, ritmo="normal"):
     return round(meta * RITMOS[ritmo] / 60) - palavras
 
 
+def contar(quantidade):
+    return f"{quantidade} palavra" + ("" if quantidade == 1 else "s")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -29,13 +33,13 @@ def main():
 
     with open(args.arquivo, encoding="utf-8-sig") as arquivo:
         palavras, segundos = estimar(arquivo.read(), args.ritmo)
-    print(f"{palavras} palavras, cerca de {segundos} segundos ({args.ritmo})")
+    print(f"{contar(palavras)}, cerca de {segundos} segundos ({args.ritmo})")
     if args.meta is not None:
         ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
         if ajuste > 0:
-            print(f"Para {args.meta} segundos, acrescente cerca de {ajuste} palavras.")
+            print(f"Para {args.meta} segundos, acrescente cerca de {contar(ajuste)}.")
         elif ajuste < 0:
-            print(f"Para {args.meta} segundos, corte cerca de {-ajuste} palavras.")
+            print(f"Para {args.meta} segundos, corte cerca de {contar(-ajuste)}.")
         else:
             print(f"O roteiro já está na meta de {args.meta} segundos.")
 
