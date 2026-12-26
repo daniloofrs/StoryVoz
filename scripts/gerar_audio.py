@@ -7,6 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import pronuncia
+
 ELEVENLABS = "https://api.elevenlabs.io"
 # API local do Voice Studio (formato compatível com a da OpenAI).
 VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
@@ -101,6 +103,8 @@ def main():
                         help="ignora os perfis StoryVoz do Voice Studio")
     parser.add_argument("--descricao",
                         help='outra voz, como "male, middle-aged, low pitch" (só no Voice Studio)')
+    parser.add_argument("--sem-dicionario", action="store_true",
+                        help="não aplica o dicionário de pronúncia")
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
@@ -113,6 +117,11 @@ def main():
         texto = arquivo.read().strip()
     if not texto:
         sys.exit("O roteiro está vazio.")
+    if not args.sem_dicionario:
+        try:
+            texto = pronuncia.aplicar(texto, pronuncia.carregar())
+        except (OSError, ValueError) as erro:
+            sys.exit(f"Não consegui ler {pronuncia.CAMINHO}: {erro}")
     saidas = nomes_de_saida(args.saida, args.variacoes)
     for saida in saidas:
         if os.path.exists(saida):
