@@ -1,6 +1,6 @@
 ---
 name: storyvoz
-description: Ajuda a escolher a melhor narração com voz de IA (ElevenLabs) para um vídeo. Use quando a pessoa pedir voz, narrador ou narração para Reels, Shorts, TikTok, YouTube ou outro vídeo.
+description: Ajuda a escolher a melhor narração com voz de IA (ElevenLabs ou Voice Studio) para um vídeo, ou a clonar a própria voz. Use quando a pessoa pedir voz, narrador, narração ou clonagem da própria voz para Reels, Shorts, TikTok, YouTube ou outro vídeo.
 ---
 
 # StoryVoz
