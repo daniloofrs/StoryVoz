@@ -26,6 +26,10 @@ Clone apenas a sua voz ou a de quem autorizou.
 - Página para ouvir e comparar as vozes.
 - Narração em MP3 pela ElevenLabs (com sua confirmação) ou pelo Voice Studio.
 
+## Sua própria voz
+
+Com o Voice Studio, a skill ensina a gravar, cria o perfil da sua voz e narra o roteiro com ela. Só com autorização de quem é dono da voz.
+
 ## Idiomas
 
 Português, inglês, espanhol, francês e italiano.
