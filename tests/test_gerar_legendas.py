@@ -11,6 +11,9 @@ class LegendasTest(unittest.TestCase):
         self.assertEqual(dividir("Um dois. Três quatro cinco!", 2),
                          ["Um dois.", "Três quatro", "cinco!"])
 
+    def test_nao_deixa_palavra_sozinha(self):
+        self.assertEqual(dividir("a b c d e f g", 6), ["a b c d", "e f g"])
+
     def test_formato_do_tempo(self):
         self.assertEqual(formatar_tempo(3661.5), "01:01:01,500")
 

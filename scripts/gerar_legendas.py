@@ -11,8 +11,16 @@ def dividir(texto, max_palavras=6):
     blocos = []
     for frase in re.split(r"(?<=[.!?…])\s+", texto.strip()):
         palavras = frase.split()
-        for i in range(0, len(palavras), max_palavras):
-            blocos.append(" ".join(palavras[i:i + max_palavras]))
+        if not palavras:
+            continue
+        # Blocos de tamanho parecido, para não sobrar uma palavra sozinha.
+        quantidade = -(-len(palavras) // max_palavras)
+        tamanho, sobra = divmod(len(palavras), quantidade)
+        inicio = 0
+        for i in range(quantidade):
+            fim = inicio + tamanho + (1 if i < sobra else 0)
+            blocos.append(" ".join(palavras[inicio:fim]))
+            inicio = fim
     return blocos
 
 
