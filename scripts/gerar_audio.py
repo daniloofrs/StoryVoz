@@ -10,11 +10,13 @@ import urllib.request
 ELEVENLABS = "https://api.elevenlabs.io"
 # API local do Voice Studio (formato compatível com a da OpenAI).
 VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
+# Configuração que soou melhor no teste de escuta em português (voz feminina).
+SEMENTE_PADRAO = 2
 LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
 
 def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
-                  idioma="pt", semente=None):
+                  idioma="pt", semente=None, genero="female"):
     cabecalhos = {"Content-Type": "application/json"}
     if ferramenta == "elevenlabs":
         url = f"{ELEVENLABS}/v1/text-to-speech/{urllib.parse.quote(voz, safe='')}?output_format=mp3_44100_128"
@@ -26,6 +28,11 @@ def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
         # nível de qualidade documentado (o padrão do programa é 16).
         corpo = {"model": "tts-1", "input": texto, "voice": voz,
                  "response_format": "mp3", "language": idioma, "num_step": 32}
+        # Só a voz padrão é descrita: um perfil clonado já tem a própria voz.
+        if voz == "default":
+            corpo["instruct"] = f"{genero}, young adult, moderate pitch"
+            if semente is None:
+                semente = SEMENTE_PADRAO
     if semente is not None:
         corpo["seed"] = semente
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
@@ -46,6 +53,8 @@ def main():
     parser.add_argument("--saida", default="narracao.mp3")
     parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], default="pt",
                         help="idioma do roteiro (usado no Voice Studio)")
+    parser.add_argument("--genero", choices=["female", "male"], default="female",
+                        help="tipo da voz padrão do Voice Studio")
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
     parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
     args = parser.parse_args()
@@ -71,7 +80,7 @@ def main():
 
     try:
         audio = baixar(montar_pedido(texto, args.voz, chave, args.ferramenta,
-                                     args.idioma, args.semente))
+                                     args.idioma, args.semente, args.genero))
     except urllib.error.HTTPError as erro:
         if args.ferramenta == "voicestudio":
             sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira o nome da voz.")
