@@ -18,6 +18,15 @@ Oriente a pessoa a usar a tela do programa: escolher ou criar a voz, colar o rot
 
 Com o programa aberto, a skill também pode gerar o MP3 com `scripts/gerar_audio.py --ferramenta voicestudio`, pela API local na porta 3900. As vozes disponíveis aparecem em http://127.0.0.1:3900/elevenlabs/v1/voices.
 
+## Se a voz soar robótica ou errar palavras
+
+1. **Informe o idioma** do roteiro em `--idioma`.
+2. **Gere outras versões** com `--semente 1`, `2`, `3` e escolha de ouvido.
+3. **Use uma voz de referência brasileira**, porque o modelo imita a referência. Grave de 10 a 20 segundos da própria voz (ou de quem autorizou), em lugar silencioso, falando como no vídeo. No programa, crie um perfil de voz com essa gravação e use o nome dele em `--voz`.
+4. **Ajuste o texto:** frases curtas, pontuação nas pausas, siglas escritas como se falam.
+
+Se nada resolver, diga que este modelo tem limite e compare com outra ferramenta.
+
 ## Licença: avise antes de gerar
 
 A licença do programa (AGPL-3.0) **não vale para os modelos de voz**. Cada modelo tem a sua.
