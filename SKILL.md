@@ -98,6 +98,16 @@ No Voice Studio, com o programa aberto:
 
 Informe o idioma com `--idioma` e use `--variacoes 3`: peça para a pessoa ouvir e escolher a que soar mais natural, começando pela primeira. Para voz masculina, use `--genero male`. Perfis chamados StoryVoz Feminina ou Masculina no Voice Studio são usados automaticamente. Se ela escolher uma, siga com essa. Sem `--voz`, ele usa a voz padrão, que pode soar artificial. Se a pessoa reclamar, siga a parte sobre voz robótica em [references/voicestudio.md](references/voicestudio.md). Antes de gerar, valem o aviso de licença e as regras de clonagem.
 
+## Escolha da narração no Voice Studio
+
+Antes de gerar, pergunte qual a pessoa prefere:
+
+1. **Narração padrão feminina** (`--genero female`).
+2. **Narração padrão masculina** (`--genero male`).
+3. **Outra narração:** pergunte como ela imagina a voz e siga [references/outras-vozes.md](references/outras-vozes.md).
+
+Se ela já tiver dito qual quer, não pergunte de novo. Depois de ouvir, ela pode pedir outras a qualquer momento.
+
 ## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
