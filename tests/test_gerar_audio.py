@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from gerar_audio import montar_pedido
+from gerar_audio import montar_pedido, nomes_de_saida, sementes
 
 
 class AudioTest(unittest.TestCase):
@@ -32,6 +32,11 @@ class AudioTest(unittest.TestCase):
         corpo = json.loads(montar_pedido("Olá", "minha-voz", ferramenta="voicestudio").data)
         self.assertNotIn("instruct", corpo)
         self.assertNotIn("seed", corpo)
+
+    def test_variacoes_comecam_pela_preferida(self):
+        self.assertEqual(sementes(3), [2, 1, 3])
+        self.assertEqual(nomes_de_saida("n.mp3", 2), ["n-1.mp3", "n-2.mp3"])
+        self.assertEqual(nomes_de_saida("n.mp3", 1), ["n.mp3"])
 
     def test_nome_da_voz_nao_altera_o_caminho(self):
         self.assertIn("..%2Fx", montar_pedido("Olá", "../x", "k").full_url)
