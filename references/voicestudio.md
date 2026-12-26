@@ -16,7 +16,7 @@ A pessoa instala por conta própria, pela [página de versões](https://github.c
 
 Oriente a pessoa a usar a tela do programa: escolher ou criar a voz, colar o roteiro ajustado, gerar e ouvir.
 
-Esta skill ainda não controla o Voice Studio automaticamente.
+Com o programa aberto, a skill também pode gerar o MP3 com `scripts/gerar_audio.py --ferramenta voicestudio`, pela API local na porta 3900. As vozes disponíveis aparecem em http://127.0.0.1:3900/elevenlabs/v1/voices.
 
 ## Licença: avise antes de gerar
 
