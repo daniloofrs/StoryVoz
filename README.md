@@ -13,6 +13,13 @@ Skill para o Claude que ajuda a escolher a melhor narração com voz de IA para 
 3. Buscar vozes na biblioteca da ElevenLabs.
 4. Indicar de 3 a 5 opções, com amostra, motivo da escolha e condições de uso.
 
+## Ferramentas
+
+- **ElevenLabs** (primeira opção): busca e recomenda vozes da biblioteca. Pela API, exige plano pago.
+- **[Voice Studio](https://github.com/debpalash/VoiceStudio)** (sem assinatura): programa de terceiros que gera e clona vozes no seu computador. O modelo padrão não permite uso comercial.
+
+Clone apenas a sua voz ou a de quem autorizou.
+
 ## Idiomas
 
 Português, inglês, espanhol, francês e italiano.
