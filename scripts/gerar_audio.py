@@ -10,7 +10,7 @@ import urllib.request
 ELEVENLABS = "https://api.elevenlabs.io"
 # API local do Voice Studio (formato compatível com a da OpenAI).
 VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
-# Configuração que soou melhor no teste de escuta em português (voz feminina).
+# Semente das duas vozes preferidas no teste de escuta em português.
 SEMENTE_PADRAO = 2
 LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
 
@@ -33,6 +33,10 @@ def montar_pedido(texto, voz, chave=None, ferramenta="elevenlabs",
             corpo["instruct"] = f"{genero}, young adult, moderate pitch"
             if semente is None:
                 semente = SEMENTE_PADRAO
+            # A masculina preferida foi gerada só com texto e semente.
+            if genero == "male" and idioma == "pt":
+                for campo in ("instruct", "language", "num_step"):
+                    del corpo[campo]
     if semente is not None:
         corpo["seed"] = semente
     return urllib.request.Request(url, json.dumps(corpo).encode(), cabecalhos, method="POST")
