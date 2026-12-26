@@ -9,6 +9,10 @@ Indique de 3 a 5 vozes, da melhor para a pior. Para cada uma:
 
 Termine dizendo qual você escolheria e peça para a pessoa ouvir antes de decidir.
 
+## Quando for pelo Voice Studio
+
+Não há lista de vozes da busca. Entregue o roteiro ajustado, o tipo de voz a procurar ou criar, o idioma e o aviso de licença do modelo. Não invente nomes de vozes.
+
 ## Avisos sobre o plano
 
 Informação consultada em 25/12/2026; confira se ainda vale.
