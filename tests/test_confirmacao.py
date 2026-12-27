@@ -1,0 +1,35 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+
+
+class ConfirmacaoTest(unittest.TestCase):
+    """Nenhum script usa o Voice Studio sem a pessoa ter respondido à pergunta."""
+
+    def rodar(self, script, *argumentos):
+        with tempfile.TemporaryDirectory() as pasta:
+            roteiro = Path(pasta) / "roteiro.txt"
+            roteiro.write_text("Olá.", encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(SCRIPTS / script), str(roteiro), *argumentos],
+                capture_output=True, encoding="utf-8", cwd=pasta)
+
+    def test_pergunta_aparece(self):
+        for script, extras in (("gerar_audio.py", ["--ferramenta", "voicestudio"]),
+                               ("narrar_conferido.py", []),
+                               ("clonar_voz.py", ["--autorizado"])):
+            with self.subTest(script):
+                resultado = self.rodar(script, *extras)
+                self.assertEqual(resultado.returncode, 1)
+                self.assertIn("Você quer mesmo usar o Voice Studio?", resultado.stderr)
+
+    def test_elevenlabs_continua_avisando_dos_creditos(self):
+        self.assertIn("gastar créditos", self.rodar("gerar_audio.py", "--voz", "abc").stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
