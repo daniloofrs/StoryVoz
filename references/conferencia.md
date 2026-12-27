@@ -13,7 +13,7 @@ Troque `--genero` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `
 3. Transcreve cada gravação e procura pronúncia diferente, travamento, demora, fala arrastada ou atropelada e palavra pouco clara.
 4. Junta as melhores com a mesma pausa entre elas.
 
-Leva alguns minutos em roteiros longos, porque são várias gravações por frase.
+Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
 
 ## Depois
 
