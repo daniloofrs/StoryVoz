@@ -227,6 +227,8 @@ def main():
                         help="narração anterior: mantém a voz e as frases que não mudaram")
     parser.add_argument("--refazer", type=int, nargs="+", default=[], metavar="N",
                         help="números das frases a gravar de novo, com --aproveitar")
+    parser.add_argument("--escolher", nargs="+", default=[], metavar="N:V",
+                        help="usa outra versão já gravada: 2:3 é a frase 2, versão 3")
     parser.add_argument("--modelo", default="small", help="modelo do faster-whisper")
     parser.add_argument("--baixar-modelo", action="store_true")
     parser.add_argument("--so-conferir", metavar="AUDIO",
@@ -239,12 +241,12 @@ def main():
         parser.error("escolha entre --voz e --amostra")
     if args.amostra and not Path(args.amostra).is_file():
         parser.error("não encontrei o áudio de --amostra")
-    if args.refazer and not args.aproveitar:
+    if (args.refazer or args.escolher) and not args.aproveitar:
         parser.error("informe a narração anterior em --aproveitar")
     if args.aproveitar and (args.voz != "default" or args.genero or args.idioma
                             or args.amostra or args.sem_perfil):
         parser.error("--aproveitar já mantém a voz e o idioma da narração anterior")
-    if not args.so_conferir:
+    if not (args.so_conferir or args.escolher):
         voicestudio.exigir_confirmacao(args.confirmar)
 
     texto = roteiro.ler(args.arquivo)
@@ -278,13 +280,22 @@ def main():
             pasta_antiga, antiga = frases_guardadas.abrir(args.aproveitar)
         except (OSError, ValueError):
             sys.exit("Não encontrei as frases guardadas dessa narração.")
+        try:
+            frases_guardadas.escolher(antiga["frases"], args.escolher)
+        except ValueError as erro:
+            sys.exit(f"Escolha inválida: {erro}.")
         prontos, pendentes = frases_guardadas.separar(itens, antiga["frases"], args.refazer)
         args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
         if antiga["amostra"]:
             amostra = (pasta_antiga / antiga["amostra"], antiga["texto_amostra"])
-        if not pendentes and len(prontos) == len(antiga["frases"]):
+        if not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"]):
             sys.exit("Nada mudou no roteiro. Use --refazer para gravar uma frase de novo.")
-    ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+    ouvir = None
+    if pendentes:    # trocar de versão não grava nada, então dispensa o Voice Studio
+        voicestudio.exigir_confirmacao(args.confirmar)
+        ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+    elif not shutil.which("ffmpeg"):
+        sys.exit("Não encontrei o ffmpeg.")
     if args.amostra:
         falado = roteiro.ler(args.texto_amostra)
         amostra = (Path(args.amostra), pronuncia.aplicar(falado, dicionario))

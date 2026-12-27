@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from frases_guardadas import Guardadas, abrir, pasta_de, separar
+from frases_guardadas import Guardadas, abrir, escolher, pasta_de, separar
 
 
 class FrasesGuardadasTest(unittest.TestCase):
@@ -34,6 +34,14 @@ class FrasesGuardadasTest(unittest.TestCase):
         frase = abrir(self.pasta)[1]["frases"]["1"]
         self.assertEqual(frase["versoes"], [{"arquivo": "01.wav", "problemas": ["x"]}])
         self.assertEqual(frase["escolhida"], 1)
+
+    def test_escolhe_outra_versao(self):
+        frases = {"2": {"versoes": [{}, {}, {}], "escolhida": 1}}
+        escolher(frases, ["2:3"])
+        self.assertEqual(frases["2"]["escolhida"], 3)
+        for errada in ("2:4", "2:0", "2", "5:1", "abc"):
+            with self.subTest(errada), self.assertRaises(ValueError):
+                escolher(frases, [errada])
 
     def separar(self, falas, refazer=()):
         guardadas = {"1": {"falada": "a", "semente": 2}, "2": {"falada": "b", "semente": 5}}

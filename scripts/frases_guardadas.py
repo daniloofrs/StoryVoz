@@ -60,6 +60,18 @@ class Guardadas:
                 for _, f in sorted(frases.items(), key=lambda par: int(par[0]))]
 
 
+def escolher(frases, escolhas):
+    """Troca a versão usada em cada frase. `escolhas` traz textos como "2:3"."""
+    for escolha in escolhas:
+        numero, _, versao = escolha.partition(":")
+        if numero not in frases:
+            raise ValueError(f"não há frase {numero or '?'} nessa narração")
+        total = len(frases[numero]["versoes"])
+        if not (versao.isdecimal() and 1 <= int(versao) <= total):
+            raise ValueError(f"a frase {numero} tem {total} versões; use, por exemplo, {numero}:1")
+        frases[numero]["escolhida"] = int(versao)
+
+
 def separar(itens, guardadas, refazer=()):
     """Divide os itens (número, frase, falada) entre reaproveitados e pendentes.
 
