@@ -35,7 +35,8 @@ class NarrarTest(unittest.TestCase):
             return nota, [] if nota >= 0.9 else ["defeito"]
 
         narrar_frases(list(notas), gravar, avaliar, minimo, 4,
-                      lambda frase, passou, arquivo, _: prontas.append((frase, passou, arquivo[1])))
+                      lambda frase, versoes, escolhida: prontas.append(
+                          (frase, versoes[escolhida - 1][0], escolhida)))
         return gravadas, prontas
 
     def test_escolhe_a_melhor_versao_na_ordem_das_frases(self):

@@ -81,7 +81,7 @@ def nivelar(amostras, alvo=3000, limite=500):
 
 
 def juntar(arquivos, destino, pausa=0.25):
-    """Une os WAVs com a mesma pausa entre as frases."""
+    """Une os WAVs, aparados e no mesmo volume, com a mesma pausa entre as frases."""
     saida, taxa = array.array("h"), None
     for arquivo in arquivos:
         with wave.open(str(arquivo)) as audio:
@@ -171,7 +171,8 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, minimo, maximo, ao_conc
     """Grava uma versão enquanto confere a anterior.
 
     Cada frase tem pelo menos `minimo` versões; se nenhuma passar, até `maximo`.
-    `ao_concluir(frase, passou, arquivo, problemas)` é chamada na ordem das frases.
+    `ao_concluir(frase, versoes, escolhida)` é chamada na ordem das frases. Cada versão
+    traz (passou, nota, arquivo, problemas); `escolhida` conta a partir de 1.
     """
     def concluir(frase, versoes):
         avaliadas = []
@@ -182,8 +183,8 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, minimo, maximo, ao_conc
             arquivo = gravar_versao(frase, len(avaliadas) + 1)
             nota, problemas = avaliar_versao(frase, arquivo)
             avaliadas.append((not problemas, nota, arquivo, problemas))
-        passou, _, arquivo, problemas = max(avaliadas, key=lambda a: a[:2])
-        ao_concluir(frase, passou, arquivo, problemas)
+        melhor = max(avaliadas, key=lambda a: a[:2])
+        ao_concluir(frase, avaliadas, avaliadas.index(melhor) + 1)
 
     fila = collections.deque()
     # Um conferente só: a transcrição já usa vários núcleos do processador.
@@ -302,8 +303,8 @@ def main():
                     pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))
             novas = frases_guardadas.Guardadas(pasta_frases, voz, args.genero, args.idioma, amostra)
             for (numero, frase, falada), dados in prontos:
-                novas.guardar(numero, falada, pasta_antiga / dados["arquivo"],
-                              dados["semente"], dados["problemas"])
+                versoes = [(pasta_antiga / v["arquivo"], v["problemas"]) for v in dados["versoes"]]
+                novas.guardar(numero, frase, falada, versoes, dados["escolhida"], dados["semente"])
                 print(f"mantida  {numero}. {frase}", flush=True)
 
             def gravar_versao(pendente, vez):
@@ -316,11 +317,13 @@ def main():
                 _, frase, falada = pendente[0]
                 return conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada, args.idioma)
 
-            def ao_concluir(pendente, passou, arquivo, problemas):
+            def ao_concluir(pendente, versoes, escolhida):
                 numero, frase, falada = pendente[0]
+                passou, _, _, problemas = versoes[escolhida - 1]
                 # Guarda a maior semente possível, para refazer sempre trazer algo novo.
-                novas.guardar(numero, falada, arquivo,
-                              pendente[1] + 2 * args.tentativas, problemas)
+                novas.guardar(numero, frase, falada, [versao[2:] for versao in versoes], escolhida,
+                              pendente[1] + 2 * args.tentativas,
+                              copiar=lambda origem, destino: juntar([origem], destino))
                 if not passou:
                     reprovadas.append(numero)
                 print(f"{'ok      ' if passou else 'CONFERIR'} {numero}. {frase}", flush=True)

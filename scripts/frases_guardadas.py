@@ -15,7 +15,12 @@ def pasta_de(narracao):
 def abrir(narracao):
     """Devolve a pasta e os dados guardados."""
     pasta = pasta_de(narracao)
-    return pasta, json.loads((pasta / INDICE).read_text(encoding="utf-8"))
+    dados = json.loads((pasta / INDICE).read_text(encoding="utf-8"))
+    for frase in dados["frases"].values():
+        if "versoes" not in frase:    # narrações antigas guardavam só a escolhida
+            frase["versoes"] = [{"arquivo": frase["arquivo"], "problemas": frase["problemas"]}]
+            frase["escolhida"] = 1
+    return pasta, dados
 
 
 class Guardadas:
@@ -36,16 +41,23 @@ class Guardadas:
         (self.pasta / INDICE).write_text(
             json.dumps(self.dados, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    def guardar(self, numero, falada, arquivo, semente, problemas):
-        nome = f"{numero:02d}.wav"
-        shutil.copyfile(arquivo, self.pasta / nome)
+    def guardar(self, numero, frase, falada, versoes, escolhida, semente, copiar=shutil.copyfile):
+        """`versoes` traz pares (arquivo, problemas); `escolhida` conta a partir de 1."""
+        guardadas = []
+        for vez, (arquivo, problemas) in enumerate(versoes, 1):
+            nome = f"{numero:02d}-{vez}.wav"
+            copiar(arquivo, self.pasta / nome)
+            guardadas.append({"arquivo": nome, "problemas": problemas})
         self.dados["frases"][str(numero)] = {
-            "falada": falada, "arquivo": nome, "semente": semente, "problemas": problemas}
+            "frase": frase, "falada": falada, "versoes": guardadas,
+            "escolhida": escolhida, "semente": semente}
         self.salvar()
 
     def arquivos(self):
+        """Os arquivos escolhidos, na ordem do roteiro."""
         frases = self.dados["frases"]
-        return [self.pasta / frases[n]["arquivo"] for n in sorted(frases, key=int)]
+        return [self.pasta / f["versoes"][f["escolhida"] - 1]["arquivo"]
+                for _, f in sorted(frases.items(), key=lambda par: int(par[0]))]
 
 
 def separar(itens, guardadas, refazer=()):
