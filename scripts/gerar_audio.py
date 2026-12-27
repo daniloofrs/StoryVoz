@@ -8,13 +8,14 @@ import urllib.parse
 import urllib.request
 
 import pronuncia
+import voicestudio
 
 ELEVENLABS = "https://api.elevenlabs.io"
 # API local do Voice Studio (formato compatível com a da OpenAI).
-VOICESTUDIO = "http://127.0.0.1:3900/v1/audio/speech"
+VOICESTUDIO = f"{voicestudio.BASE}/v1/audio/speech"
 # Semente das duas vozes preferidas no teste de escuta em português.
 SEMENTE_PADRAO = 2
-PERFIS_URL = "http://127.0.0.1:3900/profiles"
+PERFIS_URL = f"{voicestudio.BASE}/profiles"
 # Perfis opcionais que a pessoa pode criar no próprio Voice Studio.
 PERFIS = {"female": "StoryVoz Feminina", "male": "StoryVoz Masculina"}
 LIMITES = {"elevenlabs": 10000, "voicestudio": 4096}
@@ -106,7 +107,8 @@ def main():
     parser.add_argument("--sem-dicionario", action="store_true",
                         help="não aplica o dicionário de pronúncia")
     parser.add_argument("--semente", type=int, help="troque o número para gerar outra versão")
-    parser.add_argument("--confirmar", action="store_true", help="autoriza gastar créditos")
+    voicestudio.adicionar_confirmacao(
+        parser, "autoriza gastar créditos na ElevenLabs ou usar o Voice Studio")
     parser.add_argument("--variacoes", type=int, choices=range(1, 6), default=1,
                         help="versões para escolher (só no Voice Studio)")
     args = parser.parse_args()
@@ -130,7 +132,9 @@ def main():
     if len(texto) > limite:
         sys.exit(f"Roteiro longo demais: o limite é de {limite} caracteres.")
     chave = None
-    if args.ferramenta == "elevenlabs":
+    if args.ferramenta == "voicestudio":
+        voicestudio.exigir_confirmacao(args.confirmar)
+    else:
         if args.voz == "default":
             sys.exit("Informe a voz com --voz.")
         if not args.confirmar:

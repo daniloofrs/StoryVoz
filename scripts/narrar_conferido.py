@@ -20,6 +20,7 @@ from pathlib import Path
 import conferir
 import gerar_audio
 import pronuncia
+import voicestudio
 
 
 def dividir_frases(texto):
@@ -146,7 +147,10 @@ def main():
     parser.add_argument("--baixar-modelo", action="store_true")
     parser.add_argument("--so-conferir", metavar="AUDIO",
                         help="só mede um áudio já pronto, sem gravar nada")
+    voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
+    if not args.so_conferir:
+        voicestudio.exigir_confirmacao(args.confirmar)
 
     with open(args.arquivo, encoding="utf-8-sig") as arquivo:
         texto = arquivo.read().strip()

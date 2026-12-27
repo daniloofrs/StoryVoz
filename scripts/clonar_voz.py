@@ -8,7 +8,9 @@ import uuid
 import wave
 from pathlib import Path
 
-PERFIS_URL = "http://127.0.0.1:3900/profiles"
+import voicestudio
+
+PERFIS_URL = f"{voicestudio.BASE}/profiles"
 IDIOMAS = {"pt": "Portuguese", "en": "English", "es": "Spanish",
            "fr": "French", "it": "Italian"}
 EXTENSOES = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
@@ -65,7 +67,9 @@ def main():
     parser.add_argument("--idioma", choices=IDIOMAS, default="pt")
     parser.add_argument("--autorizado", action="store_true",
                         help="confirma que a voz é sua ou que o dono autorizou")
+    voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
+    voicestudio.exigir_confirmacao(args.confirmar)
 
     if not args.autorizado:
         sys.exit("Só clono com autorização. Confirme de quem é a voz e use --autorizado.")
