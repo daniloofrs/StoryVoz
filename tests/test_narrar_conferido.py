@@ -14,6 +14,10 @@ class NarrarTest(unittest.TestCase):
         self.assertEqual(dividir_frases("Quer testar? Comente voz. Até logo."),
                          ["Quer testar? Comente voz.", "Até logo."])
 
+    def test_pontuacao_do_espanhol(self):
+        self.assertEqual(dividir_frases("Hola a todos. ¿Quieres probar? Comenta."),
+                         ["Hola a todos.", "¿Quieres probar? Comenta."])
+
     def test_nao_corta_sigla(self):
         self.assertEqual(dividir_frases("Qual voz de I.A. eu uso?"),
                          ["Qual voz de I.A. eu uso?"])

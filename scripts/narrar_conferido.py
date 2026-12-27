@@ -23,6 +23,7 @@ import gerar_audio
 import pronuncia
 import roteiro
 import voicestudio
+import volume
 
 
 # Texto curto que fixa o timbre quando não há perfil de voz. Em português é o
@@ -46,7 +47,7 @@ def dividir_frases(texto):
     frases = []
     for linha in texto.splitlines():
         # Só divide antes de maiúscula, para não cortar siglas como "I.A. eu".
-        frases += [f for f in re.split(r'(?<=[.!?…])\s+(?=[A-ZÀ-Ý"“])', linha.strip()) if f]
+        frases += [f for f in re.split(r'(?<=[.!?…])\s+(?=[A-ZÀ-Ý"“¿¡])', linha.strip()) if f]
     juntas = []
     for frase in frases:
         if juntas and juntas[-1].endswith("?") and juntas[-1].count("?") == 1:
@@ -226,8 +227,6 @@ def main():
     saida = Path(args.saida)
     if saida.exists():
         sys.exit(f"{saida} já existe. Escolha outro nome em --saida.")
-    if saida.suffix.lower() != ".wav" and not shutil.which("ffmpeg"):
-        sys.exit("Sem o ffmpeg só consigo salvar em .wav.")
     ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
     amostra = None
     if args.amostra:
@@ -262,11 +261,7 @@ def main():
 
         unido = pasta / "unido.wav"
         juntar(escolhidas, unido)
-        if saida.suffix.lower() == ".wav":
-            shutil.copyfile(unido, saida)
-        else:
-            subprocess.run(["ffmpeg", "-v", "error", "-i", str(unido), "-b:a", "192k", str(saida)],
-                           check=True)
+        volume.ajustar(unido, saida)
     print(f"Narração salva em {saida}. Frases para conferir de ouvido: {reprovadas}.")
     sys.exit(2 if reprovadas else 0)
 
