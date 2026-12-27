@@ -85,7 +85,8 @@ O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhor
 ## 6. Entregue
 
 - Mostre o arquivo, diga quais frases ficaram marcadas como **CONFERIR** e peça para a pessoa ouvir.
-- **Palavra falada errado:** ensine a pronúncia com [references/pronuncia.md](references/pronuncia.md) e gere de novo.
+- **Uma frase não ficou boa:** refaça só ela, com `--aproveitar` e `--refazer`, como em [references/conferencia.md](references/conferencia.md).
+- **Palavra falada errado:** ensine a pronúncia com [references/pronuncia.md](references/pronuncia.md) e use `--aproveitar`: só as frases com essa palavra são gravadas de novo.
 - **Legendas**, se a pessoa quiser, feitas a partir do áudio final:
 
       python scripts/gerar_legendas.py roteiro.txt --audio narracao.mp3 --saida legendas.srt

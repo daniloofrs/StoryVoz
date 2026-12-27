@@ -24,4 +24,8 @@ Deixe em `vozes.json` só as vozes que vai recomendar e rode:
 
 Isso **gasta créditos**. Sem `--confirmar`, o script só mostra o tamanho do texto: mostre à pessoa e acrescente `--confirmar` depois que ela concordar.
 
+Para deixar o áudio no volume das redes (precisa do `ffmpeg`):
+
+    python scripts/volume.py narracao.mp3 --saida narracao-volume.mp3
+
 Para medir defeitos no áudio pronto, sem gastar mais nada, use `narrar_conferido.py --so-conferir`, explicado em [conferencia.md](conferencia.md).

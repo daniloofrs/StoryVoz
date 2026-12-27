@@ -9,15 +9,30 @@ Troque `--genero` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `
 ## O que ele faz
 
 1. Separa o roteiro em frases; a pergunta vai junto com a resposta.
-2. Grava cada frase 3 vezes (`--tentativas`), ou até o dobro se nenhuma passar.
+2. Grava cada frase 3 vezes (`--tentativas`), ou até o dobro se nenhuma passar. Enquanto grava uma, já confere a anterior.
 3. Transcreve cada gravação e procura pronúncia diferente, travamento, demora, fala arrastada ou atropelada e palavra pouco clara.
-4. Junta as melhores com a mesma pausa entre elas.
+4. Junta as melhores com a mesma pausa e o mesmo volume, perto de -14 LUFS, a referência usada pelas redes.
 
 Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
 
+## Refazer só uma frase
+
+Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com cada frase separada. Não apague: é ela que permite mudar um trecho sem gravar tudo.
+
+Se a pessoa não gostar da frase 3:
+
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --aproveitar narracao.mp3 --refazer 3 --saida narracao-2.mp3
+
+- Os números são os que o script mostra ao gravar. Dá para pedir vários: `--refazer 3 5`.
+- Se o texto ou a pronúncia de uma frase mudou, não precisa de `--refazer`: o script grava só o que está diferente.
+- A voz e o idioma continuam os mesmos.
+- Se o Voice Studio cair no meio, as frases prontas ficam guardadas: use a pasta em `--aproveitar` para continuar.
+
+Refaça as legendas depois, porque os tempos mudam.
+
 ## Depois
 
-- Linhas com **CONFERIR** ainda têm um defeito medido. Mostre à pessoa. Para pronúncia, use o dicionário ([pronuncia.md](pronuncia.md)) ou reescreva a frase, e rode de novo com outro nome em `--saida`.
+- Linhas com **CONFERIR** ainda têm um defeito medido. Mostre à pessoa. Para pronúncia, use o dicionário ([pronuncia.md](pronuncia.md)) ou reescreva a frase, e refaça só essa frase.
 - **A conferência não garante uma narração perfeita.** A transcrição também erra e não julga se a voz soa natural. Peça sempre para a pessoa ouvir.
 - Os limites de ritmo foram ajustados em português. Em outros idiomas, trate os avisos de fala arrastada ou atropelada como dica.
 
