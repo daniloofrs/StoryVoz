@@ -250,7 +250,7 @@ def main():
     except (OSError, ValueError) as erro:
         sys.exit(f"Não consegui ler {pronuncia.CAMINHO}: {erro}")
 
-    if not args.aproveitar:
+    if args.so_conferir or not args.aproveitar:
         args.genero, args.idioma = args.genero or "female", args.idioma or "pt"
     if args.so_conferir:
         ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
