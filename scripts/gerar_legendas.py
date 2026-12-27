@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 
+import roteiro
 import sincronizar
 from estimar_duracao import RITMOS, estimar
 
@@ -68,10 +69,7 @@ def main():
     if args.max_palavras < 1 or (args.duracao is not None and args.duracao <= 0):
         parser.error("--max-palavras e --duracao devem ser maiores que zero")
 
-    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
-        texto = arquivo.read()
-    if not texto.strip():
-        sys.exit("O roteiro está vazio.")
+    texto = roteiro.ler(args.arquivo)
     if args.audio:
         try:
             duracao, pausas = sincronizar.analisar(args.audio)

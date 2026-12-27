@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 import pronuncia
+import roteiro
 import voicestudio
 
 ELEVENLABS = "https://api.elevenlabs.io"
@@ -115,10 +116,7 @@ def main():
     if args.variacoes > 1 and args.ferramenta == "elevenlabs":
         parser.error("--variacoes é só para o Voice Studio, para não gastar créditos à toa")
 
-    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
-        texto = arquivo.read().strip()
-    if not texto:
-        sys.exit("O roteiro está vazio.")
+    texto = roteiro.ler(args.arquivo)
     if not args.sem_dicionario:
         try:
             texto = pronuncia.aplicar(texto, pronuncia.carregar())

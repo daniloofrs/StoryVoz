@@ -21,6 +21,7 @@ from pathlib import Path
 import conferir
 import gerar_audio
 import pronuncia
+import roteiro
 import voicestudio
 
 
@@ -197,10 +198,7 @@ def main():
     if not args.so_conferir:
         voicestudio.exigir_confirmacao(args.confirmar)
 
-    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
-        texto = arquivo.read().strip()
-    if not texto:
-        sys.exit("O roteiro está vazio.")
+    texto = roteiro.ler(args.arquivo)
     try:
         dicionario = pronuncia.carregar()
     except (OSError, ValueError) as erro:
@@ -221,7 +219,7 @@ def main():
     ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
     amostra = None
     if args.amostra:
-        falado = Path(args.texto_amostra).read_text(encoding="utf-8-sig").strip()
+        falado = roteiro.ler(args.texto_amostra)
         amostra = (Path(args.amostra), pronuncia.aplicar(falado, dicionario))
     voz = args.voz
     if not (amostra or args.sem_perfil):

@@ -2,6 +2,8 @@
 import argparse
 import sys
 
+import roteiro
+
 # Palavras por minuto: valores aproximados, variam conforme a voz.
 RITMOS = {"lento": 130, "normal": 150, "rapido": 170}
 
@@ -23,6 +25,7 @@ def contar(quantidade):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("arquivo", help="arquivo de texto com o roteiro (UTF-8)")
     parser.add_argument("--ritmo", choices=RITMOS, default="normal")
@@ -31,8 +34,7 @@ def main():
     if args.meta is not None and args.meta <= 0:
         parser.error("--meta deve ser maior que zero")
 
-    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
-        palavras, segundos = estimar(arquivo.read(), args.ritmo)
+    palavras, segundos = estimar(roteiro.ler(args.arquivo), args.ritmo)
     print(f"{contar(palavras)}, cerca de {segundos} segundos ({args.ritmo})")
     if args.meta is not None:
         ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
