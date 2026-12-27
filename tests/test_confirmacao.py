@@ -21,6 +21,7 @@ class ConfirmacaoTest(unittest.TestCase):
     def test_pergunta_aparece(self):
         for script, extras in (("gerar_audio.py", ["--ferramenta", "voicestudio"]),
                                ("narrar_conferido.py", []),
+                               ("narrar_varios.py", ["--pasta", "saidas"]),
                                ("clonar_voz.py", ["--autorizado"])):
             with self.subTest(script):
                 resultado = self.rodar(script, *extras)
