@@ -167,10 +167,10 @@ def gravar(destino, texto, args, voz, amostra, semente):
     destino.write_bytes(gerar_audio.baixar(pedido))
 
 
-def narrar_frases(frases, gravar_versao, avaliar_versao, tentativas, ao_concluir):
+def narrar_frases(frases, gravar_versao, avaliar_versao, minimo, maximo, ao_concluir):
     """Grava uma versão enquanto confere a anterior.
 
-    Cada frase tem pelo menos `tentativas` versões; se nenhuma passar, até o dobro.
+    Cada frase tem pelo menos `minimo` versões; se nenhuma passar, até `maximo`.
     `ao_concluir(frase, passou, arquivo, problemas)` é chamada na ordem das frases.
     """
     def concluir(frase, versoes):
@@ -178,7 +178,7 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, tentativas, ao_concluir
         for arquivo, conferencia in versoes:
             nota, problemas = conferencia.result()
             avaliadas.append((not problemas, nota, arquivo, problemas))
-        while not any(a[0] for a in avaliadas) and len(avaliadas) < 2 * tentativas:
+        while not any(a[0] for a in avaliadas) and len(avaliadas) < maximo:
             arquivo = gravar_versao(frase, len(avaliadas) + 1)
             nota, problemas = avaliar_versao(frase, arquivo)
             avaliadas.append((not problemas, nota, arquivo, problemas))
@@ -191,7 +191,7 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, tentativas, ao_concluir
     try:
         for frase in frases:
             versoes = []
-            for vez in range(1, tentativas + 1):
+            for vez in range(1, minimo + 1):
                 arquivo = gravar_versao(frase, vez)
                 versoes.append((arquivo, conferente.submit(avaliar_versao, frase, arquivo)))
             fila.append((frase, versoes))
@@ -220,6 +220,8 @@ def main():
                         help="texto falado em --amostra")
     parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], help="pt se não informar")
     parser.add_argument("--tentativas", type=int, choices=range(1, 7), default=3)
+    parser.add_argument("--rapido", action="store_true",
+                        help="fica com a primeira versão aprovada de cada frase (para rascunhos)")
     parser.add_argument("--aproveitar", metavar="NARRACAO",
                         help="narração anterior: mantém a voz e as frases que não mudaram")
     parser.add_argument("--refazer", type=int, nargs="+", default=[], metavar="N",
@@ -325,7 +327,8 @@ def main():
                 for problema in problemas:
                     print(f"            {problema}", flush=True)
 
-            narrar_frases(pendentes, gravar_versao, avaliar_versao, args.tentativas, ao_concluir)
+            narrar_frases(pendentes, gravar_versao, avaliar_versao,
+                          1 if args.rapido else args.tentativas, 2 * args.tentativas, ao_concluir)
         except OSError as erro:
             if isinstance(erro, urllib.error.HTTPError):
                 aviso = f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira a voz escolhida."

@@ -22,7 +22,7 @@ class NarrarTest(unittest.TestCase):
         self.assertEqual(dividir_frases("Qual voz de I.A. eu uso?"),
                          ["Qual voz de I.A. eu uso?"])
 
-    def narrar(self, notas, tentativas=2):
+    def narrar(self, notas, minimo=2):
         """Simula a narração: `notas` traz, por frase, a nota de cada versão."""
         gravadas, prontas = [], []
 
@@ -34,7 +34,7 @@ class NarrarTest(unittest.TestCase):
             nota = notas[frase][arquivo[1] - 1]
             return nota, [] if nota >= 0.9 else ["defeito"]
 
-        narrar_frases(list(notas), gravar, avaliar, tentativas,
+        narrar_frases(list(notas), gravar, avaliar, minimo, 4,
                       lambda frase, passou, arquivo, _: prontas.append((frase, passou, arquivo[1])))
         return gravadas, prontas
 
@@ -49,12 +49,17 @@ class NarrarTest(unittest.TestCase):
         self.assertEqual(len([g for g in gravadas if g[0] == "a"]), 3)
         self.assertEqual(len([g for g in gravadas if g[0] == "b"]), 4)
 
+    def test_modo_rapido_para_na_primeira_aprovada(self):
+        gravadas, prontas = self.narrar({"a": [0.95], "b": [0.1, 0.92]}, minimo=1)
+        self.assertEqual(prontas, [("a", True, 1), ("b", True, 2)])
+        self.assertEqual(len(gravadas), 3)
+
     def test_falha_na_gravacao_nao_trava(self):
         def falhar(frase, vez):
             raise ConnectionResetError
 
         with self.assertRaises(OSError):
-            narrar_frases(["a"], falhar, None, 2, None)
+            narrar_frases(["a"], falhar, None, 2, 4, None)
 
     def test_pedido_leva_a_amostra_da_voz(self):
         with tempfile.TemporaryDirectory() as pasta:
