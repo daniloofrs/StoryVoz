@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, nivelar, pedido_com_amostra
+from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, narrar_frases, nivelar, pedido_com_amostra
 
 
 class NarrarTest(unittest.TestCase):
@@ -21,6 +21,40 @@ class NarrarTest(unittest.TestCase):
     def test_nao_corta_sigla(self):
         self.assertEqual(dividir_frases("Qual voz de I.A. eu uso?"),
                          ["Qual voz de I.A. eu uso?"])
+
+    def narrar(self, notas, tentativas=2):
+        """Simula a narração: `notas` traz, por frase, a nota de cada versão."""
+        gravadas, prontas = [], []
+
+        def gravar(frase, vez):
+            gravadas.append((frase, vez))
+            return (frase, vez)
+
+        def avaliar(frase, arquivo):
+            nota = notas[frase][arquivo[1] - 1]
+            return nota, [] if nota >= 0.9 else ["defeito"]
+
+        narrar_frases(list(notas), gravar, avaliar, tentativas,
+                      lambda frase, passou, arquivo, _: prontas.append((frase, passou, arquivo[1])))
+        return gravadas, prontas
+
+    def test_escolhe_a_melhor_versao_na_ordem_das_frases(self):
+        gravadas, prontas = self.narrar({"a": [0.9, 1.0], "b": [1.0, 0.5]})
+        self.assertEqual(prontas, [("a", True, 2), ("b", True, 1)])
+        self.assertEqual(len(gravadas), 4)
+
+    def test_tenta_mais_vezes_so_quando_nada_passa(self):
+        gravadas, prontas = self.narrar({"a": [0.1, 0.2, 0.95, 1.0], "b": [0.1, 0.3, 0.2, 0.1]})
+        self.assertEqual(prontas, [("a", True, 3), ("b", False, 2)])
+        self.assertEqual(len([g for g in gravadas if g[0] == "a"]), 3)
+        self.assertEqual(len([g for g in gravadas if g[0] == "b"]), 4)
+
+    def test_falha_na_gravacao_nao_trava(self):
+        def falhar(frase, vez):
+            raise ConnectionResetError
+
+        with self.assertRaises(OSError):
+            narrar_frases(["a"], falhar, None, 2, None)
 
     def test_pedido_leva_a_amostra_da_voz(self):
         with tempfile.TemporaryDirectory() as pasta:

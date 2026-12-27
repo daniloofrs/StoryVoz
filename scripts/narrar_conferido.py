@@ -5,6 +5,8 @@ travamentos, demora e atropelo). Fica a melhor versão de cada uma.
 """
 import argparse
 import array
+import collections
+import concurrent.futures
 import importlib.util
 import json
 import os
@@ -164,20 +166,40 @@ def gravar(destino, texto, args, voz, amostra, semente):
     destino.write_bytes(gerar_audio.baixar(pedido))
 
 
-def melhor_versao(frase, falada, pasta, numero, args, voz, amostra, ouvir):
-    """Grava pelo menos `--tentativas` versões; se nenhuma passar, tenta até o dobro."""
-    melhor = None
-    for semente in range(1, 2 * args.tentativas + 1):
-        arquivo = pasta / f"{numero}-{semente}.wav"
-        gravar(arquivo, falada, args, voz, amostra, semente)
-        nota, problemas = conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada,
-                                          args.idioma)
-        versao = (not problemas, nota, arquivo, problemas)
-        if melhor is None or versao[:2] > melhor[:2]:
-            melhor = versao
-        if semente >= args.tentativas and melhor[0]:
-            break
-    return melhor
+def narrar_frases(frases, gravar_versao, avaliar_versao, tentativas, ao_concluir):
+    """Grava uma versão enquanto confere a anterior.
+
+    Cada frase tem pelo menos `tentativas` versões; se nenhuma passar, até o dobro.
+    `ao_concluir(frase, passou, arquivo, problemas)` é chamada na ordem das frases.
+    """
+    def concluir(frase, versoes):
+        avaliadas = []
+        for arquivo, conferencia in versoes:
+            nota, problemas = conferencia.result()
+            avaliadas.append((not problemas, nota, arquivo, problemas))
+        while not any(a[0] for a in avaliadas) and len(avaliadas) < 2 * tentativas:
+            arquivo = gravar_versao(frase, len(avaliadas) + 1)
+            nota, problemas = avaliar_versao(frase, arquivo)
+            avaliadas.append((not problemas, nota, arquivo, problemas))
+        passou, _, arquivo, problemas = max(avaliadas, key=lambda a: a[:2])
+        ao_concluir(frase, passou, arquivo, problemas)
+
+    fila = collections.deque()
+    # Um conferente só: a transcrição já usa vários núcleos do processador.
+    conferente = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    try:
+        for frase in frases:
+            versoes = []
+            for vez in range(1, tentativas + 1):
+                arquivo = gravar_versao(frase, vez)
+                versoes.append((arquivo, conferente.submit(avaliar_versao, frase, arquivo)))
+            fila.append((frase, versoes))
+            while fila and all(conferencia.done() for _, conferencia in fila[0][1]):
+                concluir(*fila.popleft())
+        while fila:
+            concluir(*fila.popleft())
+    finally:
+        conferente.shutdown(cancel_futures=True)
 
 
 def main():
@@ -245,15 +267,26 @@ def main():
                 amostra = (pasta / "amostra.wav", TEXTO_AMOSTRA[args.idioma])
                 amostra[0].write_bytes(gerar_audio.baixar(
                     pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))
-            for numero, frase in enumerate(dividir_frases(texto), 1):
-                falada = pronuncia.aplicar(frase, dicionario)
-                passou, _, arquivo, problemas = melhor_versao(
-                    frase, falada, pasta, numero, args, voz, amostra, ouvir)
+
+            def gravar_versao(item, vez):
+                arquivo = pasta / f"{item[0]}-{vez}.wav"
+                gravar(arquivo, item[2], args, voz, amostra, vez)
+                return arquivo
+
+            def avaliar_versao(item, arquivo):
+                return conferir.avaliar(item[1], ouvir(arquivo, args.idioma), item[2], args.idioma)
+
+            def ao_concluir(item, passou, arquivo, problemas):
+                nonlocal reprovadas
                 escolhidas.append(arquivo)
                 reprovadas += not passou
-                print(f"{'ok      ' if passou else 'CONFERIR'} {numero}. {frase}", flush=True)
+                print(f"{'ok      ' if passou else 'CONFERIR'} {item[0]}. {item[1]}", flush=True)
                 for problema in problemas:
-                    print(f"            {problema}")
+                    print(f"            {problema}", flush=True)
+
+            itens = [(numero, frase, pronuncia.aplicar(frase, dicionario))
+                     for numero, frase in enumerate(dividir_frases(texto), 1)]
+            narrar_frases(itens, gravar_versao, avaliar_versao, args.tentativas, ao_concluir)
         except urllib.error.HTTPError as erro:
             sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira a voz escolhida.")
         except OSError:
