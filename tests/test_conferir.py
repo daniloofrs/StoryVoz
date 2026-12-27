@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from conferir import avaliar, som
+from conferir import NUMEROS, avaliar, silabas, som
 
 TEXTO = "O rato roeu a roupa."
 
@@ -42,6 +42,16 @@ class ConferirTest(unittest.TestCase):
 
     def test_numero_em_algarismo_vale_por_extenso(self):
         self.assertEqual(som("de 3 a 5, ou 42"), som("de três a cinco, ou quarenta e dois"))
+
+    def test_numeros_nos_outros_idiomas(self):
+        self.assertEqual(som("from 3 to 5", "en"), som("from three to five", "en"))
+        self.assertEqual(som("de 3 à 5", "fr"), som("de trois à cinq", "fr"))
+        for idioma, nomes in NUMEROS.items():
+            self.assertEqual(len(nomes.split()), 21, idioma)
+
+    def test_silabas_com_acentos_de_outros_idiomas(self):
+        self.assertEqual(silabas("perché"), 2)
+        self.assertEqual(silabas("très"), 1)
 
     def test_grafias_que_soam_igual(self):
         self.assertEqual(som("Pássaro, é!"), som("pasaro e"))

@@ -14,39 +14,55 @@ ERRO_TOLERADO = 0.08    # fração do texto que a transcrição pode errar
 CONFIANCA_MINIMA = 0.35
 
 
-UNIDADES = ("zero um dois três quatro cinco seis sete oito nove dez onze doze treze "
-            "quatorze quinze dezesseis dezessete dezoito dezenove").split()
+# De 0 a 20: a transcrição costuma trocar esses números por algarismos.
+NUMEROS = {
+    "pt": "zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze "
+          "quinze dezesseis dezessete dezoito dezenove vinte",
+    "en": "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+          "fourteen fifteen sixteen seventeen eighteen nineteen twenty",
+    "es": "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce "
+          "quince dieciséis diecisiete dieciocho diecinueve veinte",
+    "fr": "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze "
+          "quinze seize dix-sept dix-huit dix-neuf vingt",
+    "it": "zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici "
+          "quattordici quindici sedici diciassette diciotto diciannove venti",
+}
 DEZENAS = "vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
 
 
-def por_extenso(numero):
-    """Números até 99, em português; os maiores ficam em algarismos."""
+def por_extenso(numero, idioma="pt"):
+    """Até 20 em todos os idiomas e até 99 em português; o resto fica em algarismos."""
     n = int(numero)
-    if n < 20:
-        return UNIDADES[n]
-    if n < 100:
-        return DEZENAS[n // 10 - 2] + (" e " + UNIDADES[n % 10] if n % 10 else "")
+    nomes = NUMEROS[idioma].split()
+    if n <= 20:
+        return nomes[n]
+    if idioma == "pt" and n < 100:
+        return DEZENAS[n // 10 - 2] + (" e " + nomes[n % 10] if n % 10 else "")
     return numero
 
 
-def som(texto):
+def sem_acentos(texto):
+    texto = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+
+
+def som(texto, idioma="pt"):
     """Só as letras, sem acentos nem repetições: aproxima grafias que soam igual."""
-    texto = re.sub(r"\d+", lambda m: por_extenso(m.group(0)), texto.lower())
-    texto = unicodedata.normalize("NFD", texto)
-    letras = "".join(c for c in texto if c.isalnum())
+    texto = re.sub(r"\d+", lambda m: por_extenso(m.group(0), idioma), texto)
+    letras = "".join(c for c in sem_acentos(texto) if c.isalnum())
     return re.sub(r"(\D)\1", r"\1", letras)
 
 
 def silabas(texto):
-    return len(re.findall(r"[aeiouáéíóúâêôãõàü]+", texto.lower()))
+    return len(re.findall(r"[aeiouy]+", sem_acentos(texto)))
 
 
-def taxa_de_erro(esperado, ouvido):
-    a, b = som(esperado), som(ouvido)
+def taxa_de_erro(esperado, ouvido, idioma="pt"):
+    a, b = som(esperado, idioma), som(ouvido, idioma)
     return 1 - difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
-def avaliar(texto, palavras, falado=None):
+def avaliar(texto, palavras, falado=None, idioma="pt"):
     """Devolve (nota, problemas). Nota 0 é o melhor possível.
 
     `falado` é o texto com o dicionário de pronúncia aplicado; vale o mais
@@ -57,7 +73,7 @@ def avaliar(texto, palavras, falado=None):
     problemas, nota = [], 0.0
 
     ouvido = " ".join(p[0].strip() for p in palavras)
-    erro = min(taxa_de_erro(t, ouvido) for t in (texto, falado or texto))
+    erro = min(taxa_de_erro(t, ouvido, idioma) for t in (texto, falado or texto))
     if erro > ERRO_TOLERADO:
         problemas.append(f'pronúncia: ouvi "{ouvido}"')
     nota -= 14 * erro

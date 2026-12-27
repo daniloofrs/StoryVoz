@@ -158,7 +158,8 @@ def melhor_versao(frase, falada, pasta, numero, args, voz, amostra, ouvir):
     for semente in range(1, 2 * args.tentativas + 1):
         arquivo = pasta / f"{numero}-{semente}.wav"
         gravar(arquivo, falada, args, voz, amostra, semente)
-        nota, problemas = conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada)
+        nota, problemas = conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada,
+                                          args.idioma)
         versao = (not problemas, nota, arquivo, problemas)
         if melhor is None or versao[:2] > melhor[:2]:
             melhor = versao
@@ -207,7 +208,7 @@ def main():
     if args.so_conferir:
         ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
         _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),
-                                        pronuncia.aplicar(texto, dicionario))
+                                        pronuncia.aplicar(texto, dicionario), args.idioma)
         print("\n".join(problemas) or "Nenhum defeito encontrado.")
         sys.exit(2 if problemas else 0)
 
