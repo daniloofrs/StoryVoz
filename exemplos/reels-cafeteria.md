@@ -10,6 +10,6 @@
 
 **Estilo:** ritmo normal ou rápido, voz jovem e clara.
 
-**Uso:** comercial, então é preciso conferir a licença do plano.
+**Uso:** comercial. Com assinatura da ElevenLabs, confira a licença do plano. Sem assinatura, o modelo padrão do Voice Studio não serve: ofereça as três opções do passo 3.
 
 **Busca:** `python scripts/buscar_vozes.py --genero female --idade young`
