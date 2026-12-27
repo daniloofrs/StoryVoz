@@ -19,7 +19,7 @@ Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela
 
 ## Escolher de ouvido
 
-A nota do script mede defeitos, mas só a pessoa sabe qual versão soa melhor. Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com todas as versões gravadas e a página `escolher.html`. Abra ou mostre essa página à pessoa. Nela dá para ouvir as versões de cada frase, marcar as preferidas e copiar um pedido como "frase 2, versão 3".
+A nota do script mede defeitos, mas só a pessoa sabe qual versão soa melhor. Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com todas as versões gravadas e a página `escolher.html`. Abra ou mostre essa página à pessoa. Nela dá para ouvir as versões de cada frase, marcar as preferidas e copiar um pedido como "use a versão 3 na frase 2".
 
 Com a escolha:
 

@@ -1,6 +1,8 @@
 """Página para ouvir as versões de cada frase e escolher as preferidas."""
 import argparse
+import base64
 import html
+import subprocess
 import sys
 
 import frases_guardadas
@@ -19,7 +21,7 @@ label audio { flex: 1 1 14rem; min-width: 0; height: 2.4rem; }
 small { flex-basis: 100%; padding-left: 1.7rem; }
 footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--linha); padding: .8rem 1rem; }
 footer div { max-width: 44rem; margin: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
-#pedido { flex: 1 1 100%; font: inherit; padding: .5rem; box-sizing: border-box; min-width: 0; }
+#pedido { resize: none; flex: 1 1 100%; font: inherit; padding: .5rem; box-sizing: border-box; min-width: 0; }
 button { font: inherit; padding: .5rem 1rem; }
 """
 
@@ -31,7 +33,7 @@ const marcada = f => f.querySelector('input:checked');
 
 function atualizar() {
   const trocas = frases.filter(f => marcada(f).value !== f.dataset.atual && marcada(f).value !== 'refazer')
-    .map(f => `frase ${f.dataset.numero}, versão ${marcada(f).value}`);
+    .map(f => `a versão ${marcada(f).value} na frase ${f.dataset.numero}`);
   const refazer = frases.filter(f => marcada(f).value === 'refazer').map(f => f.dataset.numero);
   const partes = [];
   if (trocas.length) partes.push('use ' + trocas.join('; '));
@@ -75,7 +77,14 @@ atualizar();
 """
 
 
-def opcoes(numero, frase):
+def embutir(arquivo):
+    """O áudio vai dentro da página, que assim toca em qualquer navegador."""
+    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", str(arquivo), "-b:a", "96k",
+                          "-f", "mp3", "-"], capture_output=True, check=True).stdout
+    return "data:audio/mpeg;base64," + base64.b64encode(mp3).decode()
+
+
+def opcoes(numero, frase, audio):
     linhas = []
     for vez, versao in enumerate(frase["versoes"], 1):
         atual = vez == frase["escolhida"]
@@ -83,18 +92,19 @@ def opcoes(numero, frase):
         linhas.append(
             f'<label><input type="radio" name="f{numero}" value="{vez}"{" checked" if atual else ""}>'
             f'<span>Versão {vez}{" (em uso)" if atual else ""}</span>'
-            f'<audio controls preload="none" src="{html.escape(versao["arquivo"])}"></audio>'
+            f'<audio controls preload="none" src="{html.escape(audio(versao["arquivo"]))}"></audio>'
             + (f"<small>Atenção: {html.escape(avisos)}</small>" if avisos else "") + "</label>")
     linhas.append(f'<label><input type="radio" name="f{numero}" value="refazer">'
                   "<span>Nenhuma: gravar de novo</span></label>")
     return "\n".join(linhas)
 
 
-def montar_pagina(dados, narracao):
+def montar_pagina(dados, narracao, audio):
+    """`audio` transforma o nome de um arquivo no endereço usado pela página."""
     blocos = "\n".join(
         f'<fieldset data-numero="{numero}" data-atual="{frase["escolhida"]}">'
         f'<legend>{numero}. {html.escape(frase.get("frase") or frase["falada"])}</legend>\n'
-        f"{opcoes(numero, frase)}\n</fieldset>"
+        f"{opcoes(numero, frase, audio)}\n</fieldset>"
         for numero, frase in sorted(dados["frases"].items(), key=lambda par: int(par[0])))
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -109,7 +119,7 @@ def montar_pagina(dados, narracao):
 <p>Ouça e marque a que soa melhor em cada frase. Depois, copie o pedido e cole na conversa com o Claude.</p>
 {blocos}
 <footer><div>
-<input id="pedido" readonly aria-label="Pedido para colar na conversa">
+<textarea id="pedido" rows="2" readonly aria-label="Pedido para colar na conversa"></textarea>
 <button id="tocar" type="button">Ouvir tudo com as escolhas</button>
 <button id="copiar" type="button">Copiar pedido</button>
 </div></footer>
@@ -121,7 +131,8 @@ def montar_pagina(dados, narracao):
 
 def salvar(pasta, dados, narracao):
     destino = pasta / NOME
-    destino.write_text(montar_pagina(dados, narracao), encoding="utf-8")
+    destino.write_text(montar_pagina(dados, narracao, lambda nome: embutir(pasta / nome)),
+                       encoding="utf-8")
     return destino
 
 
@@ -136,7 +147,10 @@ def main():
     except (OSError, ValueError):
         sys.exit("Não encontrei as frases guardadas dessa narração.")
     nome = pasta.name.removesuffix("-frases")
-    print(f"Página salva em {salvar(pasta, dados, nome)}")
+    try:
+        print(f"Página salva em {salvar(pasta, dados, nome)}")
+    except (OSError, subprocess.CalledProcessError):
+        sys.exit("Não consegui montar a página. Confira se o ffmpeg está instalado.")
 
 
 if __name__ == "__main__":
