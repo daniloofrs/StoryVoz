@@ -1,6 +1,6 @@
 # Clonar a própria voz no Voice Studio
 
-Antes de tudo, siga [clonagem.md](clonagem.md): confirme que a voz é da pessoa ou que o dono autorizou. Avise que o modelo padrão é **não comercial**, mesmo com a própria voz.
+A pergunta do passo 4 do [SKILL.md](../SKILL.md) vem antes. Depois, siga [clonagem.md](clonagem.md): confirme que a voz é da pessoa ou que o dono autorizou. Avise que o modelo padrão é **não comercial**, mesmo com a própria voz.
 
 ## 1. Ensine a gravar
 
@@ -18,7 +18,7 @@ Peça o caminho do arquivo gravado.
 
 Com o Voice Studio aberto:
 
-    python scripts/clonar_voz.py "CAMINHO_DA_GRAVACAO" --nome "Minha Voz" --autorizado
+    python scripts/clonar_voz.py "CAMINHO_DA_GRAVACAO" --nome "Minha Voz" --autorizado --confirmar
 
 Só use `--autorizado` depois que a pessoa confirmar. Se ela falou outro texto, informe em `--texto` exatamente o que foi dito.
 
@@ -26,8 +26,10 @@ Só use `--autorizado` depois que a pessoa confirmar. Se ela falou outro texto, 
 
 ## 3. Gere com a voz clonada
 
-    python scripts/gerar_audio.py roteiro.txt --ferramenta voicestudio --voz "Minha Voz" --variacoes 3 --saida narracao.mp3
+    python scripts/narrar_conferido.py roteiro.txt --confirmar --voz "Minha Voz" --saida narracao.mp3
 
-A pessoa ouve e escolhe. Se soar estranho, grave de novo em um lugar mais silencioso.
+Peça para a pessoa ouvir. Se não parecer com ela, grave de novo em um lugar mais silencioso e crie outro perfil.
+
+Nos próximos vídeos o perfil já existe: vá direto para este passo.
 
 A gravação e os áudios ficam no computador da pessoa. Não os coloque em repositórios.
