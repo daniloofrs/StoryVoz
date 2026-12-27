@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.request
 import wave
 from pathlib import Path
 
@@ -21,6 +22,22 @@ import conferir
 import gerar_audio
 import pronuncia
 import voicestudio
+
+
+# Texto curto que fixa o timbre quando não há perfil de voz. Em português é o
+# mesmo do teste de escuta, para sair a voz que foi aprovada nele.
+TEXTO_AMOSTRA = {
+    "pt": "Para preparar o roteiro, procure a melhor voz e grave o resultado. "
+          "Depois, indica de três a cinco vozes para você ouvir. Quer comparar?",
+    "en": "To prepare your script, find the best voice and record the result. "
+          "Then listen to a few options and choose your favorite. Ready to compare?",
+    "es": "Para preparar el guion, busca la mejor voz y graba el resultado. "
+          "Después, escucha algunas opciones y elige tu favorita. ¿Quieres comparar?",
+    "fr": "Pour préparer le texte, cherchez la meilleure voix et enregistrez le résultat. "
+          "Ensuite, écoutez quelques options et choisissez. Vous voulez comparer ?",
+    "it": "Per preparare il testo, cerca la voce migliore e registra il risultato. "
+          "Poi ascolta alcune opzioni e scegli la tua preferita. Vuoi confrontare?",
+}
 
 
 def dividir_frases(texto):
@@ -107,23 +124,39 @@ def carregar_ouvinte(modelo, baixar):
     return ouvir
 
 
-def gravar(destino, texto, args, voz, semente):
+def pedido_wav(texto, voz, args, semente, velocidade=1.0):
     pedido = gerar_audio.montar_pedido(texto, voz, ferramenta="voicestudio",
                                        idioma=args.idioma, semente=semente, genero=args.genero)
     corpo = json.loads(pedido.data)
-    corpo["response_format"] = "wav"
-    if "?" in texto:
-        corpo["speed"] = 0.92    # perguntas saem atropeladas na velocidade normal
+    corpo.update(response_format="wav", speed=velocidade)
     pedido.data = json.dumps(corpo).encode()
+    return pedido
+
+
+def pedido_com_amostra(texto, amostra, texto_amostra, idioma, semente, velocidade=1.0):
+    """Pede uma fala que imita a amostra, sem criar um perfil no programa."""
+    corpo, cabecalhos = voicestudio.montar_formulario(
+        {"text": texto, "ref_text": texto_amostra, "language": idioma, "num_step": 32,
+         "seed": semente, "speed": velocidade, "effect_preset": "raw"}, amostra)
+    return urllib.request.Request(f"{voicestudio.BASE}/generate", corpo, cabecalhos,
+                                  method="POST")
+
+
+def gravar(destino, texto, args, voz, amostra, semente):
+    velocidade = 0.92 if "?" in texto else 1.0    # perguntas tendem a sair atropeladas
+    if amostra:
+        pedido = pedido_com_amostra(texto, *amostra, args.idioma, semente, velocidade)
+    else:
+        pedido = pedido_wav(texto, voz, args, semente, velocidade)
     destino.write_bytes(gerar_audio.baixar(pedido))
 
 
-def melhor_versao(frase, falada, pasta, numero, args, voz, ouvir):
+def melhor_versao(frase, falada, pasta, numero, args, voz, amostra, ouvir):
     """Grava pelo menos `--tentativas` versões; se nenhuma passar, tenta até o dobro."""
     melhor = None
     for semente in range(1, 2 * args.tentativas + 1):
         arquivo = pasta / f"{numero}-{semente}.wav"
-        gravar(arquivo, falada, args, voz, semente)
+        gravar(arquivo, falada, args, voz, amostra, semente)
         nota, problemas = conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada)
         versao = (not problemas, nota, arquivo, problemas)
         if melhor is None or versao[:2] > melhor[:2]:
@@ -180,10 +213,16 @@ def main():
     with tempfile.TemporaryDirectory() as temporaria:
         pasta = Path(temporaria)
         try:
+            amostra = None
+            if voz == "default":
+                # A voz padrão muda de timbre a cada frase; a amostra a mantém igual.
+                amostra = (pasta / "amostra.wav", TEXTO_AMOSTRA[args.idioma])
+                amostra[0].write_bytes(gerar_audio.baixar(
+                    pedido_wav(amostra[1], voz, args, gerar_audio.SEMENTE_PADRAO)))
             for numero, frase in enumerate(dividir_frases(texto), 1):
                 falada = pronuncia.aplicar(frase, dicionario)
                 passou, _, arquivo, problemas = melhor_versao(
-                    frase, falada, pasta, numero, args, voz, ouvir)
+                    frase, falada, pasta, numero, args, voz, amostra, ouvir)
                 escolhidas.append(arquivo)
                 reprovadas += not passou
                 print(f"{'ok      ' if passou else 'CONFERIR'} {numero}. {frase}", flush=True)

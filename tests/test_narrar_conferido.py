@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrar_conferido import aparar, dividir_frases, juntar
+from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, pedido_com_amostra
 
 
 class NarrarTest(unittest.TestCase):
@@ -17,6 +17,18 @@ class NarrarTest(unittest.TestCase):
     def test_nao_corta_sigla(self):
         self.assertEqual(dividir_frases("Qual voz de I.A. eu uso?"),
                          ["Qual voz de I.A. eu uso?"])
+
+    def test_pedido_leva_a_amostra_da_voz(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            amostra = Path(pasta) / "voz.wav"
+            amostra.write_bytes(b"RIFF-teste")
+            pedido = pedido_com_amostra("Olá", amostra, TEXTO_AMOSTRA["pt"], "pt", 1)
+        self.assertEqual(pedido.full_url, "http://127.0.0.1:3900/generate")
+        self.assertIn(b"RIFF-teste", pedido.data)
+        self.assertIn(TEXTO_AMOSTRA["pt"].encode(), pedido.data)
+
+    def test_ha_amostra_para_cada_idioma(self):
+        self.assertEqual(set(TEXTO_AMOSTRA), {"pt", "en", "es", "fr", "it"})
 
     def test_apara_o_silencio(self):
         amostras = array.array("h", [0] * 100 + [9000] * 10 + [0] * 100)
