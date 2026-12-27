@@ -3,6 +3,7 @@ import sys
 import uuid
 
 BASE = "http://127.0.0.1:3900"
+SEM_RESPOSTA = "O Voice Studio não respondeu. Abra o programa e tente de novo."
 PERGUNTA = (
     "Você quer mesmo usar o Voice Studio? Ele pode preencher um bom espaço no seu "
     "computador (de 5 a 10 GB) e demora um pouco para gerar as vozes."

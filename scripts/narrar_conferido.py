@@ -243,8 +243,10 @@ def main():
                 print(f"{'ok      ' if passou else 'CONFERIR'} {numero}. {frase}", flush=True)
                 for problema in problemas:
                     print(f"            {problema}")
-        except urllib.error.URLError:
-            sys.exit("Não consegui gerar. Confira se o Voice Studio está aberto e o nome da voz.")
+        except urllib.error.HTTPError as erro:
+            sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira a voz escolhida.")
+        except OSError:
+            sys.exit(voicestudio.SEM_RESPOSTA)
 
         unido = pasta / "unido.wav"
         juntar(escolhidas, unido)

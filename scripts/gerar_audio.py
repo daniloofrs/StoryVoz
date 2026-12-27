@@ -163,10 +163,10 @@ def main():
         if args.ferramenta == "voicestudio":
             sys.exit(f"O Voice Studio recusou o pedido (HTTP {erro.code}). Confira o nome da voz.")
         sys.exit(f"A ElevenLabs recusou o pedido (HTTP {erro.code}). Se a voz é da biblioteca, adicione-a em My Voices e confira o plano.")
-    except urllib.error.URLError as erro:
+    except OSError as erro:    # sem conexão, conexão caída ou demora demais
         if args.ferramenta == "voicestudio":
-            sys.exit("Não encontrei o Voice Studio. Abra o programa e tente de novo.")
-        sys.exit(f"Não foi possível conectar: {erro.reason}")
+            sys.exit(voicestudio.SEM_RESPOSTA)
+        sys.exit(f"Não foi possível conectar: {erro}")
 
 
 if __name__ == "__main__":

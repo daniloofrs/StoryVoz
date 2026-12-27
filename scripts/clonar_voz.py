@@ -74,10 +74,10 @@ def main():
             resposta.read()
     except urllib.error.HTTPError as erro:
         sys.exit(f"O Voice Studio recusou a gravação (HTTP {erro.code}).")
-    except urllib.error.URLError:
-        sys.exit("Não encontrei o Voice Studio. Abra o programa e tente de novo.")
+    except OSError:
+        sys.exit(voicestudio.SEM_RESPOSTA)
 
-    print(f'Perfil "{args.nome}" criado. Use --voz "{args.nome}" em gerar_audio.py.')
+    print(f'Perfil "{args.nome}" criado. Use --voz "{args.nome}" em narrar_conferido.py.')
 
 
 if __name__ == "__main__":

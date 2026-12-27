@@ -90,8 +90,8 @@ def main():
             dados = json.load(resposta)
     except urllib.error.HTTPError as erro:
         sys.exit(f"A ElevenLabs recusou a busca (HTTP {erro.code}).")
-    except urllib.error.URLError as erro:
-        sys.exit(f"Não foi possível conectar: {erro.reason}")
+    except OSError as erro:    # sem conexão, conexão caída ou demora demais
+        sys.exit(f"Não foi possível conectar: {erro}")
 
     resultado = json.dumps(resumir(dados, args.idioma, args.local), ensure_ascii=False, indent=2)
     if args.saida:
