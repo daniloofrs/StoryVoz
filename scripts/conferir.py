@@ -46,15 +46,21 @@ def sem_acentos(texto):
     return "".join(c for c in texto if unicodedata.category(c) != "Mn")
 
 
+def numeros_por_extenso(texto, idioma):
+    return re.sub(r"\d+", lambda m: por_extenso(m.group(0), idioma), texto)
+
+
 def som(texto, idioma="pt"):
     """Só as letras, sem acentos nem repetições: aproxima grafias que soam igual."""
-    texto = re.sub(r"\d+", lambda m: por_extenso(m.group(0), idioma), texto)
+    texto = numeros_por_extenso(texto, idioma)
     letras = "".join(c for c in sem_acentos(texto) if c.isalnum())
     return re.sub(r"(\D)\1", r"\1", letras)
 
 
-def silabas(texto):
-    return len(re.findall(r"[aeiouy]+", sem_acentos(texto)))
+def silabas(texto, idioma="pt"):
+    texto = sem_acentos(numeros_por_extenso(texto, idioma))
+    # Cada algarismo que sobrar (números grandes) vale cerca de duas sílabas.
+    return len(re.findall(r"[aeiouy]+", texto)) + 2 * len(re.findall(r"\d", texto))
 
 
 def taxa_de_erro(esperado, ouvido, idioma="pt"):
@@ -92,8 +98,9 @@ def avaliar(texto, palavras, falado=None, idioma="pt"):
             nota -= 1 + (pausa - limite)
 
     tempo = max(0.2, palavras[-1][2] - palavras[0][1] - pausado)
-    ritmo = silabas(texto) / tempo
-    if silabas(texto) >= 6:    # em frases muito curtas a conta não é confiável
+    quantas = silabas(texto, idioma)
+    ritmo = quantas / tempo
+    if quantas >= 6:    # em frases muito curtas a conta não é confiável
         if ritmo < RITMO_LENTO:
             problemas.append(f"fala arrastada ({ritmo:.1f} sílabas/s)")
             nota -= RITMO_LENTO - ritmo

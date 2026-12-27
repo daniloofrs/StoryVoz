@@ -53,6 +53,10 @@ class ConferirTest(unittest.TestCase):
         self.assertEqual(silabas("perché"), 2)
         self.assertEqual(silabas("très"), 1)
 
+    def test_algarismos_contam_como_silabas(self):
+        self.assertEqual(silabas("de 3 a 5"), silabas("de três a cinco"))
+        self.assertEqual(silabas("2026"), 8)
+
     def test_grafias_que_soam_igual(self):
         self.assertEqual(som("Pássaro, é!"), som("pasaro e"))
 
