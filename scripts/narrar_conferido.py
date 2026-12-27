@@ -65,6 +65,17 @@ def aparar(amostras, taxa, limite=500, folga=0.08):
     return amostras[max(0, fortes[0] - margem):fortes[-1] + margem]
 
 
+def nivelar(amostras, alvo=3000, limite=500):
+    """Iguala o volume das frases, que varia de uma gravação para outra."""
+    fortes = [valor for valor in amostras if abs(valor) > limite]
+    if not fortes:
+        return amostras
+    media = (sum(valor * valor for valor in fortes) / len(fortes)) ** 0.5
+    pico = max(abs(valor) for valor in amostras)
+    ganho = min(alvo / media, 32000 / pico)
+    return array.array("h", (int(valor * ganho) for valor in amostras))
+
+
 def juntar(arquivos, destino, pausa=0.25):
     """Une os WAVs com a mesma pausa entre as frases."""
     saida, taxa = array.array("h"), None
@@ -78,7 +89,7 @@ def juntar(arquivos, destino, pausa=0.25):
             trecho = array.array("h", audio.readframes(audio.getnframes()))
         if saida:
             saida.extend([0] * int(taxa * pausa))
-        saida.extend(aparar(trecho, taxa))
+        saida.extend(nivelar(aparar(trecho, taxa)))
     with wave.open(str(destino), "wb") as audio:
         audio.setparams((1, 2, taxa, 0, "NONE", ""))
         audio.writeframes(saida.tobytes())

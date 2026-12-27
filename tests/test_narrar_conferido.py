@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, pedido_com_amostra
+from narrar_conferido import TEXTO_AMOSTRA, aparar, dividir_frases, juntar, nivelar, pedido_com_amostra
 
 
 class NarrarTest(unittest.TestCase):
@@ -33,6 +33,13 @@ class NarrarTest(unittest.TestCase):
     def test_apara_o_silencio(self):
         amostras = array.array("h", [0] * 100 + [9000] * 10 + [0] * 100)
         self.assertEqual(len(aparar(amostras, 100, folga=0.05)), 19)
+
+    def test_iguala_o_volume_sem_distorcer(self):
+        baixa = nivelar(array.array("h", [1000, -1000] * 50))
+        alta = nivelar(array.array("h", [9000, -9000] * 50))
+        self.assertEqual(max(baixa), max(alta))
+        com_pico = nivelar(array.array("h", [600] * 1000 + [30000]))
+        self.assertLessEqual(max(com_pico), 32000)
 
     def test_junta_com_pausa(self):
         with tempfile.TemporaryDirectory() as pasta:
