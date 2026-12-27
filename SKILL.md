@@ -114,6 +114,10 @@ Se ela já tiver dito qual quer, não pergunte de novo. Depois de ouvir, ela pod
 
 Se a pessoa disser que uma palavra, nome ou sigla saiu errado, ensine a pronúncia seguindo [references/pronuncia.md](references/pronuncia.md) e gere de novo.
 
+## Confira antes de entregar
+
+No Voice Studio, entregue a narração com `scripts/narrar_conferido.py`, que grava cada frase pelo menos 3 vezes e escolhe a que passar na conferência. Siga [references/conferencia.md](references/conferencia.md). Use `gerar_audio.py` só para amostras rápidas de voz. Se faltar o transcritor, avise que a narração sairá sem conferência.
+
 ## 7. Recomende
 
 Siga o formato de [references/recomendacao.md](references/recomendacao.md).
