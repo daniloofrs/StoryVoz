@@ -31,6 +31,13 @@ class ConfirmacaoTest(unittest.TestCase):
         resultado = self.rodar("narrar_conferido.py", "--confirmar", "--amostra", "x.wav")
         self.assertIn("--texto-amostra juntos", resultado.stderr)
 
+    def test_refazer_precisa_da_narracao_anterior(self):
+        resultado = self.rodar("narrar_conferido.py", "--confirmar", "--refazer", "1")
+        self.assertIn("--aproveitar", resultado.stderr)
+        resultado = self.rodar("narrar_conferido.py", "--confirmar", "--refazer", "1",
+                               "--aproveitar", "nada.mp3")
+        self.assertIn("Não encontrei as frases guardadas", resultado.stderr)
+
     def test_elevenlabs_continua_avisando_dos_creditos(self):
         self.assertIn("gastar créditos", self.rodar("gerar_audio.py", "--voz", "abc").stderr)
 
