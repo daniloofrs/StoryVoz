@@ -33,6 +33,8 @@ Ajuste o texto para a fala com [references/roteiro.md](references/roteiro.md) e 
 
 Os ritmos são `lento`, `normal` e `rapido`. `--meta` é a duração desejada em segundos: ajuste e rode de novo até caber. É uma estimativa, menos precisa fora do português.
 
+Ofereça **três opções de gancho** para o começo, seguindo [references/ganchos.md](references/ganchos.md). Dispense se a pessoa disser que o texto está fechado.
+
 Peça a aprovação do texto antes de gerar qualquer áudio.
 
 ## 3. Escolha a ferramenta
