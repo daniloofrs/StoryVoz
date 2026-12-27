@@ -4,7 +4,6 @@ import json
 import sys
 import urllib.error
 import urllib.request
-import uuid
 import wave
 from pathlib import Path
 
@@ -40,22 +39,6 @@ def problema_na_gravacao(caminho):
     return None
 
 
-def montar_formulario(campos, arquivo):
-    limite = uuid.uuid4().hex
-    partes = [
-        f'--{limite}\r\nContent-Disposition: form-data; name="{chave}"\r\n\r\n{valor}\r\n'.encode()
-        for chave, valor in campos.items()
-    ]
-    nome = "gravacao" + arquivo.suffix.lower()
-    partes.append(
-        f'--{limite}\r\nContent-Disposition: form-data; name="ref_audio"; filename="{nome}"\r\n'
-        "Content-Type: application/octet-stream\r\n\r\n".encode()
-        + arquivo.read_bytes() + b"\r\n"
-    )
-    partes.append(f"--{limite}--\r\n".encode())
-    return b"".join(partes), {"Content-Type": f"multipart/form-data; boundary={limite}"}
-
-
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
@@ -82,7 +65,7 @@ def main():
             nomes = {perfil["name"].lower() for perfil in json.load(resposta)}
         if args.nome.lower() in nomes:
             sys.exit(f'Já existe um perfil "{args.nome}". Escolha outro com --nome.')
-        corpo, cabecalhos = montar_formulario(
+        corpo, cabecalhos = voicestudio.montar_formulario(
             {"name": args.nome, "ref_text": args.texto, "language": IDIOMAS[args.idioma]},
             Path(args.gravacao),
         )

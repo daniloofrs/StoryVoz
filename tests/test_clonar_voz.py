@@ -5,7 +5,8 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from clonar_voz import montar_formulario, problema_na_gravacao
+from clonar_voz import problema_na_gravacao
+from voicestudio import montar_formulario
 
 
 class ClonarTest(unittest.TestCase):
