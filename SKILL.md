@@ -69,7 +69,7 @@ Toda vez que o Voice Studio for escolhido, antes de instalar, abrir, clonar ou g
 - **Sim:** siga para o passo 5 e use `--confirmar` nos comandos. Sem isso, os scripts param e mostram a pergunta.
 - **Não:** volte às outras opções do passo 3.
 
-Uma resposta vale para a narração em andamento: não repita a pergunta a cada nova versão do mesmo vídeo.
+Uma resposta vale para a narração em andamento, ou para a fila de roteiros: não repita a pergunta a cada nova versão do mesmo vídeo.
 
 ## 5. Narre no Voice Studio
 
@@ -85,6 +85,8 @@ Com o programa aberto, gere a narração já conferida:
     python scripts/narrar_conferido.py roteiro.txt --confirmar --genero female --saida narracao.mp3
 
 O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhores versões. Veja [references/conferencia.md](references/conferencia.md) para entender o resultado e o que instalar. Fora do português, informe `--idioma`.
+
+**Mais de um roteiro:** siga [references/varios-roteiros.md](references/varios-roteiros.md), que narra todos em sequência.
 
 ## 6. Entregue
 
