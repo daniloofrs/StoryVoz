@@ -89,7 +89,8 @@ O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhor
 ## 6. Entregue
 
 - Mostre o arquivo, diga quais frases ficaram marcadas como **CONFERIR** e peça para a pessoa ouvir.
-- **Uma frase não ficou boa:** refaça só ela, com `--aproveitar` e `--refazer`, como em [references/conferencia.md](references/conferencia.md).
+- **Escolher de ouvido:** ofereça a página `escolher.html`, que fica na pasta `narracao-frases`. A pessoa ouve as versões de cada frase e troca a que quiser, sem gravar de novo.
+- **Nenhuma versão ficou boa:** refaça só essa frase, com `--aproveitar` e `--refazer`, como em [references/conferencia.md](references/conferencia.md).
 - **Palavra falada errado:** ensine a pronúncia com [references/pronuncia.md](references/pronuncia.md) e use `--aproveitar`: só as frases com essa palavra são gravadas de novo.
 - **Legendas**, se a pessoa quiser, feitas a partir do áudio final:
 

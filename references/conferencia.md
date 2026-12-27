@@ -17,9 +17,19 @@ Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela
 
 **Para rascunhos**, acrescente `--rapido`: fica com a primeira versão aprovada de cada frase e leva cerca da metade do tempo. Serve para testar ganchos e ritmo. Na versão final, grave sem ele, para escolher entre três.
 
-## Refazer só uma frase
+## Escolher de ouvido
 
-Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com cada frase separada. Não apague: é ela que permite mudar um trecho sem gravar tudo.
+A nota do script mede defeitos, mas só a pessoa sabe qual versão soa melhor. Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com todas as versões gravadas e a página `escolher.html`. Abra ou mostre essa página à pessoa. Nela dá para ouvir as versões de cada frase, marcar as preferidas e copiar um pedido como "frase 2, versão 3".
+
+Com a escolha:
+
+    python scripts/narrar_conferido.py roteiro.txt --aproveitar narracao.mp3 --escolher 2:3 5:1 --saida narracao-2.mp3
+
+Trocar de versão leva segundos: não grava nada nem usa o Voice Studio. Se a pessoa também pedir para refazer alguma frase, acrescente `--refazer` e `--confirmar` no mesmo comando.
+
+Não apague a pasta: é ela que permite mudar um trecho sem gravar tudo.
+
+## Refazer só uma frase
 
 Se a pessoa não gostar da frase 3:
 
