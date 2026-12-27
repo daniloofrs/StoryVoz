@@ -1,6 +1,6 @@
 # Como preparar o roteiro para narração
 
-- Coloque o gancho na primeira frase.
+- Coloque o gancho na primeira frase, com três opções para a pessoa escolher ([ganchos.md](ganchos.md)).
 - Use frases curtas, com uma ideia cada.
 - Marque as pausas com pontos e vírgulas.
 - Escreva os números por extenso e evite abreviações.

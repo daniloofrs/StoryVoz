@@ -8,6 +8,13 @@
 **Roteiro ajustado:**
 > Tem cheiro de bolo no ar! Bolo de cenoura fresquinho, toda tarde. Vem tomar um café com a gente.
 
+**Opções de gancho** (só a primeira frase muda):
+1. *Cena:* "Tem cheiro de bolo no ar!"
+2. *Pergunta:* "Seu café da tarde anda sem graça?"
+3. *Resultado:* "Este bolo sai do forno todas as tardes."
+
+A indicada é a 1, porque combina com o tom animado e com o que aparece no vídeo.
+
 **Estilo:** ritmo normal ou rápido, voz jovem e clara.
 
 **Uso:** comercial. Com assinatura da ElevenLabs, confira a licença do plano. Sem assinatura, o modelo padrão do Voice Studio não serve: ofereça as três opções do passo 3.
