@@ -11,13 +11,17 @@ Converse em português do Brasil, em linguagem simples, a não ser que a pessoa 
 
 - **Você não ouve o áudio.** Escolha pelas informações de cada voz, use a conferência e peça para a pessoa ouvir antes de publicar.
 - **Só clone uma voz com autorização** de quem é dono dela. Não ajude a imitar outra pessoa.
-- **Antes do Voice Studio, faça a pergunta do passo 4.** Sempre, mesmo que a pessoa já tenha pedido essa ferramenta.
+- **Antes do Voice Studio, faça a pergunta do passo 4.** Sempre, mesmo que a pessoa já tenha pedido essa ferramenta ou que ela esteja nas preferências.
 - **Salve os arquivos fora da pasta da skill:** rascunhos na pasta temporária, e o resultado onde a pessoa escolher.
 - Rode os comandos a partir da pasta da skill, com o caminho completo dos arquivos no lugar de `roteiro.txt` e dos outros nomes.
 
 ## 1. Entenda o vídeo
 
-Pergunte de uma vez, e só o que a pessoa ainda não contou:
+Veja primeiro o que já está guardado, como explica [references/preferencias.md](references/preferencias.md):
+
+    python scripts/preferencias.py mostrar
+
+Pergunte de uma vez, e só o que ainda não souber:
 
 1. **Roteiro ou tema.**
 2. **Plataforma e duração:** Reels, Shorts, TikTok ou YouTube, e quantos segundos.
@@ -92,3 +96,4 @@ O script grava cada frase pelo menos 3 vezes, mede os defeitos e junta as melhor
       python scripts/gerar_legendas.py roteiro.txt --audio narracao.mp3 --saida legendas.srt
 
   Precisa do `ffmpeg`. Sem ele, ou sem áudio, use `--duracao 30`. Se o roteiro ou o áudio mudar, refaça. Os tempos são aproximados: peça para conferir no editor de vídeo.
+- **Preferências:** ofereça guardar as escolhas para os próximos vídeos, e guarde só depois do sim.
