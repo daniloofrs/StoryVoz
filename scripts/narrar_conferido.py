@@ -174,6 +174,12 @@ def main():
     parser.add_argument("--saida", default="narracao.mp3")
     parser.add_argument("--voz", default="default", help="perfil do Voice Studio")
     parser.add_argument("--genero", choices=["female", "male"], default="female")
+    parser.add_argument("--sem-perfil", action="store_true",
+                        help="ignora os perfis StoryVoz do Voice Studio")
+    parser.add_argument("--amostra", metavar="AUDIO",
+                        help="áudio de até 20 segundos com a voz a usar")
+    parser.add_argument("--texto-amostra", metavar="ARQUIVO",
+                        help="texto falado em --amostra")
     parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], default="pt")
     parser.add_argument("--tentativas", type=int, choices=range(1, 7), default=3)
     parser.add_argument("--modelo", default="small", help="modelo do faster-whisper")
@@ -182,6 +188,12 @@ def main():
                         help="só mede um áudio já pronto, sem gravar nada")
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
+    if bool(args.amostra) != bool(args.texto_amostra):
+        parser.error("use --amostra e --texto-amostra juntos")
+    if args.amostra and args.voz != "default":
+        parser.error("escolha entre --voz e --amostra")
+    if args.amostra and not Path(args.amostra).is_file():
+        parser.error("não encontrei o áudio de --amostra")
     if not args.so_conferir:
         voicestudio.exigir_confirmacao(args.confirmar)
 
@@ -207,14 +219,19 @@ def main():
     if saida.suffix.lower() != ".wav" and not shutil.which("ffmpeg"):
         sys.exit("Sem o ffmpeg só consigo salvar em .wav.")
     ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
-    voz = gerar_audio.escolher_voz(args.voz, args.genero, args.idioma, gerar_audio.listar_perfis())
+    amostra = None
+    if args.amostra:
+        falado = Path(args.texto_amostra).read_text(encoding="utf-8-sig").strip()
+        amostra = (Path(args.amostra), pronuncia.aplicar(falado, dicionario))
+    voz = args.voz
+    if not (amostra or args.sem_perfil):
+        voz = gerar_audio.escolher_voz(voz, args.genero, args.idioma, gerar_audio.listar_perfis())
 
     reprovadas, escolhidas = 0, []
     with tempfile.TemporaryDirectory() as temporaria:
         pasta = Path(temporaria)
         try:
-            amostra = None
-            if voz == "default":
+            if voz == "default" and not amostra:
                 # A voz padrão muda de timbre a cada frase; a amostra a mantém igual.
                 amostra = (pasta / "amostra.wav", TEXTO_AMOSTRA[args.idioma])
                 amostra[0].write_bytes(gerar_audio.baixar(
