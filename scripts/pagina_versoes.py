@@ -73,7 +73,8 @@ document.getElementById('copiar').addEventListener('click', async e => {
   e.target.textContent = 'Copiado';
   setTimeout(() => { e.target.textContent = 'Copiar pedido'; }, 1500);
 });
-atualizar();
+// O navegador pode restaurar as marcações ao recarregar; o pedido acompanha.
+addEventListener('pageshow', atualizar);
 """
 
 
