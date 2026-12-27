@@ -29,4 +29,4 @@ Escolha três que combinem com o assunto e o tom:
 3. Espere a escolha. A pessoa pode misturar duas ou manter o começo original.
 4. Troque só o começo e confira a duração de novo.
 
-Se a narração já estiver pronta, mude o começo no roteiro e use `--aproveitar`, como em [conferencia.md](conferencia.md): só o que mudou é gravado. Assim dá para testar um gancho diferente por vídeo.
+Se a narração já estiver pronta, mude o começo no roteiro e use `--aproveitar`, como em [conferencia.md](conferencia.md): só o que mudou é gravado. Com `--rapido`, dá para ouvir as três opções antes de decidir.

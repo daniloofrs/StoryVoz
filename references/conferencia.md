@@ -15,6 +15,8 @@ Troque `--genero` por `--voz "Minha Voz"` para um perfil, ou por `--amostra` e `
 
 Conte com cerca de meio minuto por frase com placa de vídeo, e bem mais sem ela. Avise a pessoa antes de começar.
 
+**Para rascunhos**, acrescente `--rapido`: fica com a primeira versão aprovada de cada frase e leva cerca da metade do tempo. Serve para testar ganchos e ritmo. Na versão final, grave sem ele, para escolher entre três.
+
 ## Refazer só uma frase
 
 Ao lado de `narracao.mp3` fica a pasta `narracao-frases`, com cada frase separada. Não apague: é ela que permite mudar um trecho sem gravar tudo.
