@@ -40,6 +40,9 @@ class ConferirTest(unittest.TestCase):
     def test_silencio(self):
         self.assertEqual(avaliar(TEXTO, [])[0], -100.0)
 
+    def test_numero_em_algarismo_vale_por_extenso(self):
+        self.assertEqual(som("de 3 a 5, ou 42"), som("de três a cinco, ou quarenta e dois"))
+
     def test_grafias_que_soam_igual(self):
         self.assertEqual(som("Pássaro, é!"), som("pasaro e"))
 

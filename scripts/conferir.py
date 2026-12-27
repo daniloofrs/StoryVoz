@@ -14,9 +14,25 @@ ERRO_TOLERADO = 0.08    # fração do texto que a transcrição pode errar
 CONFIANCA_MINIMA = 0.35
 
 
+UNIDADES = ("zero um dois três quatro cinco seis sete oito nove dez onze doze treze "
+            "quatorze quinze dezesseis dezessete dezoito dezenove").split()
+DEZENAS = "vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
+
+
+def por_extenso(numero):
+    """Números até 99, em português; os maiores ficam em algarismos."""
+    n = int(numero)
+    if n < 20:
+        return UNIDADES[n]
+    if n < 100:
+        return DEZENAS[n // 10 - 2] + (" e " + UNIDADES[n % 10] if n % 10 else "")
+    return numero
+
+
 def som(texto):
     """Só as letras, sem acentos nem repetições: aproxima grafias que soam igual."""
-    texto = unicodedata.normalize("NFD", texto.lower())
+    texto = re.sub(r"\d+", lambda m: por_extenso(m.group(0)), texto.lower())
+    texto = unicodedata.normalize("NFD", texto)
     letras = "".join(c for c in texto if c.isalnum())
     return re.sub(r"(\D)\1", r"\1", letras)
 
