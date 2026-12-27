@@ -10,7 +10,10 @@ Skill para o Claude que cria a narração do seu vídeo (Reels, Shorts, TikTok, 
 - **Escolha da voz:** recomenda vozes da ElevenLabs e monta uma página para ouvir lado a lado.
 - **Narração conferida:** no Voice Studio, grava cada frase várias vezes, mede pronúncia, travamentos e ritmo, e fica com a melhor.
 - **Sua própria voz:** ensina a gravar e cria um perfil com ela, só com autorização de quem é dono da voz.
+- **Escolher de ouvido:** uma página mostra as versões de cada frase, para você ficar com a preferida.
 - **Refazer só uma frase:** troca o trecho que não ficou bom e mantém o resto.
+- **Vários roteiros de uma vez:** narra uma série inteira em sequência e continua de onde parou.
+- **Preferências:** lembra a sua voz e o seu estilo, só no seu computador e se você quiser.
 - **Volume:** deixa a narração perto de -14 LUFS, a referência usada pelas redes.
 - **Pronúncia:** guarda como falar nomes e siglas.
 - **Legendas:** gera um `.srt` sincronizado com o áudio.
