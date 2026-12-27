@@ -19,8 +19,8 @@ def ajuste_para_meta(palavras, meta, ritmo="normal"):
     return round(meta * RITMOS[ritmo] / 60) - palavras
 
 
-def contar(quantidade):
-    return f"{quantidade} palavra" + ("" if quantidade == 1 else "s")
+def contar(quantidade, nome="palavra"):
+    return f"{quantidade} {nome}" + ("" if quantidade == 1 else "s")
 
 
 def main():
@@ -35,15 +35,15 @@ def main():
         parser.error("--meta deve ser maior que zero")
 
     palavras, segundos = estimar(roteiro.ler(args.arquivo), args.ritmo)
-    print(f"{contar(palavras)}, cerca de {segundos} segundos ({args.ritmo})")
+    print(f"{contar(palavras)}, cerca de {contar(segundos, "segundo")} ({args.ritmo})")
     if args.meta is not None:
         ajuste = ajuste_para_meta(palavras, args.meta, args.ritmo)
         if ajuste > 0:
-            print(f"Para {args.meta} segundos, acrescente cerca de {contar(ajuste)}.")
+            print(f"Para {contar(args.meta, "segundo")}, acrescente cerca de {contar(ajuste)}.")
         elif ajuste < 0:
-            print(f"Para {args.meta} segundos, corte cerca de {contar(-ajuste)}.")
+            print(f"Para {contar(args.meta, "segundo")}, corte cerca de {contar(-ajuste)}.")
         else:
-            print(f"O roteiro já está na meta de {args.meta} segundos.")
+            print(f"O roteiro já está na meta de {contar(args.meta, "segundo")}.")
 
 
 if __name__ == "__main__":

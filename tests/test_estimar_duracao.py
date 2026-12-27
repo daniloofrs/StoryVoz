@@ -25,6 +25,7 @@ class EstimarTest(unittest.TestCase):
     def test_singular_e_plural(self):
         self.assertEqual(contar(1), "1 palavra")
         self.assertEqual(contar(2), "2 palavras")
+        self.assertEqual(contar(1, "segundo"), "1 segundo")
 
 
 if __name__ == "__main__":
