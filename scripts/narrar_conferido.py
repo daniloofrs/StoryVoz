@@ -1,0 +1,193 @@
+"""Narra frase por frase no Voice Studio e só entrega o que passou na conferência.
+
+Cada frase é gravada várias vezes, transcrita e medida (pronúncia,
+travamentos, demora e atropelo). Fica a melhor versão de cada uma.
+"""
+import argparse
+import array
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import wave
+from pathlib import Path
+
+import conferir
+import gerar_audio
+import pronuncia
+
+
+def dividir_frases(texto):
+    """Uma frase por item; a pergunta vai junto com a resposta, para não atropelar."""
+    frases = []
+    for linha in texto.splitlines():
+        # Só divide antes de maiúscula, para não cortar siglas como "I.A. eu".
+        frases += [f for f in re.split(r'(?<=[.!?…])\s+(?=[A-ZÀ-Ý"“])', linha.strip()) if f]
+    juntas = []
+    for frase in frases:
+        if juntas and juntas[-1].endswith("?") and juntas[-1].count("?") == 1:
+            juntas[-1] += " " + frase
+        else:
+            juntas.append(frase)
+    return juntas
+
+
+def aparar(amostras, taxa, limite=500, folga=0.08):
+    """Tira o silêncio do começo e do fim (amostras de 16 bits, um canal)."""
+    fortes = [i for i, valor in enumerate(amostras) if abs(valor) > limite]
+    if not fortes:
+        return amostras
+    margem = int(taxa * folga)
+    return amostras[max(0, fortes[0] - margem):fortes[-1] + margem]
+
+
+def juntar(arquivos, destino, pausa=0.25):
+    """Une os WAVs com a mesma pausa entre as frases."""
+    saida, taxa = array.array("h"), None
+    for arquivo in arquivos:
+        with wave.open(str(arquivo)) as audio:
+            if audio.getnchannels() != 1 or audio.getsampwidth() != 2:
+                raise ValueError("esperava áudio de um canal e 16 bits")
+            if taxa not in (None, audio.getframerate()):
+                raise ValueError("os trechos têm taxas diferentes")
+            taxa = audio.getframerate()
+            trecho = array.array("h", audio.readframes(audio.getnframes()))
+        if saida:
+            saida.extend([0] * int(taxa * pausa))
+        saida.extend(aparar(trecho, taxa))
+    with wave.open(str(destino), "wb") as audio:
+        audio.setparams((1, 2, taxa, 0, "NONE", ""))
+        audio.writeframes(saida.tobytes())
+
+
+def carregar_ouvinte(modelo, baixar):
+    """Devolve uma função que transcreve um arquivo em (texto, início, fim, confiança)."""
+    if importlib.util.find_spec("faster_whisper") is None:
+        uv = shutil.which("uv")
+        if uv and not os.environ.get("STORYVOZ_UV"):
+            # O uv roda com o faster-whisper que já estiver guardado, sem baixar nada.
+            os.environ["STORYVOZ_UV"] = "1"
+            base = [uv, "run", "--no-project", "--offline", "--python", "3.12",
+                    "--with", "faster-whisper", "python"]
+            teste = subprocess.run(base + ["-c", "import faster_whisper"], capture_output=True)
+            if teste.returncode == 0:
+                sys.exit(subprocess.run(base + sys.argv).returncode)
+        sys.exit("Para conferir, instale o transcritor: pip install faster-whisper")
+
+    from faster_whisper import WhisperModel
+
+    try:
+        whisper = WhisperModel(modelo, device="cpu", compute_type="int8",
+                               local_files_only=not baixar)
+    except Exception as erro:  # a biblioteca usa vários tipos de erro aqui
+        sys.exit(f"Não carreguei o modelo de transcrição ({erro}). "
+                 "Com o aval da pessoa, use --baixar-modelo (cerca de 500 MB).")
+
+    def ouvir(arquivo, idioma):
+        trechos, _ = whisper.transcribe(str(arquivo), language=idioma, word_timestamps=True,
+                                        condition_on_previous_text=False)
+        return [(p.word, p.start, p.end, p.probability) for t in trechos for p in t.words]
+
+    return ouvir
+
+
+def gravar(destino, texto, args, voz, semente):
+    pedido = gerar_audio.montar_pedido(texto, voz, ferramenta="voicestudio",
+                                       idioma=args.idioma, semente=semente, genero=args.genero)
+    corpo = json.loads(pedido.data)
+    corpo["response_format"] = "wav"
+    if "?" in texto:
+        corpo["speed"] = 0.92    # perguntas saem atropeladas na velocidade normal
+    pedido.data = json.dumps(corpo).encode()
+    destino.write_bytes(gerar_audio.baixar(pedido))
+
+
+def melhor_versao(frase, falada, pasta, numero, args, voz, ouvir):
+    """Grava pelo menos `--tentativas` versões; se nenhuma passar, tenta até o dobro."""
+    melhor = None
+    for semente in range(1, 2 * args.tentativas + 1):
+        arquivo = pasta / f"{numero}-{semente}.wav"
+        gravar(arquivo, falada, args, voz, semente)
+        nota, problemas = conferir.avaliar(frase, ouvir(arquivo, args.idioma), falada)
+        versao = (not problemas, nota, arquivo, problemas)
+        if melhor is None or versao[:2] > melhor[:2]:
+            melhor = versao
+        if semente >= args.tentativas and melhor[0]:
+            break
+    return melhor
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("arquivo", help="roteiro em texto (UTF-8)")
+    parser.add_argument("--saida", default="narracao.mp3")
+    parser.add_argument("--voz", default="default", help="perfil do Voice Studio")
+    parser.add_argument("--genero", choices=["female", "male"], default="female")
+    parser.add_argument("--idioma", choices=["pt", "en", "es", "fr", "it"], default="pt")
+    parser.add_argument("--tentativas", type=int, choices=range(1, 7), default=3)
+    parser.add_argument("--modelo", default="small", help="modelo do faster-whisper")
+    parser.add_argument("--baixar-modelo", action="store_true")
+    parser.add_argument("--so-conferir", metavar="AUDIO",
+                        help="só mede um áudio já pronto, sem gravar nada")
+    args = parser.parse_args()
+
+    with open(args.arquivo, encoding="utf-8-sig") as arquivo:
+        texto = arquivo.read().strip()
+    if not texto:
+        sys.exit("O roteiro está vazio.")
+    try:
+        dicionario = pronuncia.carregar()
+    except (OSError, ValueError) as erro:
+        sys.exit(f"Não consegui ler {pronuncia.CAMINHO}: {erro}")
+
+    if args.so_conferir:
+        ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+        _, problemas = conferir.avaliar(texto, ouvir(args.so_conferir, args.idioma),
+                                        pronuncia.aplicar(texto, dicionario))
+        print("\n".join(problemas) or "Nenhum defeito encontrado.")
+        sys.exit(2 if problemas else 0)
+
+    saida = Path(args.saida)
+    if saida.exists():
+        sys.exit(f"{saida} já existe. Escolha outro nome em --saida.")
+    if saida.suffix.lower() != ".wav" and not shutil.which("ffmpeg"):
+        sys.exit("Sem o ffmpeg só consigo salvar em .wav.")
+    ouvir = carregar_ouvinte(args.modelo, args.baixar_modelo)
+    voz = gerar_audio.escolher_voz(args.voz, args.genero, args.idioma, gerar_audio.listar_perfis())
+
+    reprovadas, escolhidas = 0, []
+    with tempfile.TemporaryDirectory() as temporaria:
+        pasta = Path(temporaria)
+        try:
+            for numero, frase in enumerate(dividir_frases(texto), 1):
+                falada = pronuncia.aplicar(frase, dicionario)
+                passou, _, arquivo, problemas = melhor_versao(
+                    frase, falada, pasta, numero, args, voz, ouvir)
+                escolhidas.append(arquivo)
+                reprovadas += not passou
+                print(f"{'ok      ' if passou else 'CONFERIR'} {numero}. {frase}", flush=True)
+                for problema in problemas:
+                    print(f"            {problema}")
+        except urllib.error.URLError:
+            sys.exit("Não consegui gerar. Confira se o Voice Studio está aberto e o nome da voz.")
+
+        unido = pasta / "unido.wav"
+        juntar(escolhidas, unido)
+        if saida.suffix.lower() == ".wav":
+            shutil.copyfile(unido, saida)
+        else:
+            subprocess.run(["ffmpeg", "-v", "error", "-i", str(unido), "-b:a", "192k", str(saida)],
+                           check=True)
+    print(f"Narração salva em {saida}. Frases para conferir de ouvido: {reprovadas}.")
+    sys.exit(2 if reprovadas else 0)
+
+
+if __name__ == "__main__":
+    main()
