@@ -79,7 +79,11 @@ def carregar_ouvinte(modelo, baixar):
                 sys.exit(subprocess.run(base + sys.argv).returncode)
         sys.exit("Para conferir, instale o transcritor: pip install faster-whisper")
 
+    import numpy
     from faster_whisper import WhisperModel
+
+    if not shutil.which("ffmpeg"):
+        sys.exit("A conferência precisa do ffmpeg.")
 
     try:
         whisper = WhisperModel(modelo, device="cpu", compute_type="int8",
@@ -89,7 +93,13 @@ def carregar_ouvinte(modelo, baixar):
                  "Com o aval da pessoa, use --baixar-modelo (cerca de 500 MB).")
 
     def ouvir(arquivo, idioma):
-        trechos, _ = whisper.transcribe(str(arquivo), language=idioma, word_timestamps=True,
+        # O ffmpeg decodifica: algumas versões da biblioteca não abrem o arquivo.
+        bruto = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(arquivo), "-ac", "1", "-ar", "16000",
+             "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        # Um pouco de silêncio nas pontas evita perder a primeira e a última palavra.
+        audio = numpy.pad(numpy.frombuffer(bruto, "float32"), (4800, 8000))
+        trechos, _ = whisper.transcribe(audio, language=idioma, word_timestamps=True,
                                         condition_on_previous_text=False)
         return [(p.word, p.start, p.end, p.probability) for t in trechos for p in t.words]
 
