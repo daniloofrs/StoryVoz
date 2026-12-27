@@ -1,8 +1,10 @@
+import subprocess
 import sys
 import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from clonar_voz import problema_na_gravacao
@@ -29,6 +31,15 @@ class ClonarTest(unittest.TestCase):
         self.assertIn("10 a 20", problema_na_gravacao(self.gravacao(2)))
         self.assertIn("10 a 20", problema_na_gravacao(self.gravacao(30)))
         self.assertIsNotNone(problema_na_gravacao(self.pasta / "nada.wav"))
+
+    def test_mede_m4a_com_o_ffprobe(self):
+        caminho = self.pasta / "voz.m4a"
+        caminho.write_bytes(b"x")
+        resposta = subprocess.CompletedProcess([], 0, stdout="45.2\n")
+        with mock.patch("clonar_voz.subprocess.run", return_value=resposta):
+            self.assertIn("45s", problema_na_gravacao(caminho))
+        with mock.patch("clonar_voz.subprocess.run", side_effect=FileNotFoundError):
+            self.assertIsNone(problema_na_gravacao(caminho))
 
     def test_formulario_leva_campos_e_audio(self):
         corpo, cabecalhos = montar_formulario({"name": "Minha Voz"}, self.gravacao(10))

@@ -1,6 +1,7 @@
 """Cria no Voice Studio um perfil com a voz de uma gravação."""
 import argparse
 import json
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -21,6 +22,23 @@ TEXTO_LEITURA = (
 )
 
 
+def duracao(caminho):
+    """Segundos da gravação, ou None quando não dá para medir."""
+    if caminho.suffix.lower() == ".wav":
+        try:
+            with wave.open(str(caminho)) as audio:
+                return audio.getnframes() / audio.getframerate()
+        except (wave.Error, EOFError):
+            pass
+    try:    # m4a do Gravador de Som, mp3 e outros: só com o ffprobe instalado
+        saida = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(caminho)], capture_output=True, text=True, check=True)
+        return float(saida.stdout)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return None
+
+
 def problema_na_gravacao(caminho):
     """Devolve o que impede o uso da gravação, ou None."""
     caminho = Path(caminho)
@@ -28,14 +46,9 @@ def problema_na_gravacao(caminho):
         return "Não encontrei a gravação."
     if caminho.suffix.lower() not in EXTENSOES:
         return "Use um arquivo wav, mp3, m4a, flac ou ogg."
-    if caminho.suffix.lower() == ".wav":
-        try:
-            with wave.open(str(caminho)) as audio:
-                segundos = audio.getnframes() / audio.getframerate()
-        except (wave.Error, EOFError):
-            return None  # formato wav que o Python não lê; o programa decide
-        if not 5 <= segundos <= 20:
-            return f"A gravação tem {segundos:.0f}s; grave de 10 a 20 segundos."
+    segundos = duracao(caminho)
+    if segundos is not None and not 5 <= segundos <= 20:
+        return f"A gravação tem {segundos:.0f}s; grave de 10 a 20 segundos."
     return None
 
 
