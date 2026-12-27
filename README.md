@@ -6,10 +6,12 @@ Skill para o Claude que cria a narração do seu vídeo (Reels, Shorts, TikTok, 
 
 ## O que ela faz
 
-- **Roteiro:** adapta o texto para a fala e estima a duração.
+- **Roteiro:** adapta o texto para a fala, sugere três ganchos e estima a duração.
 - **Escolha da voz:** recomenda vozes da ElevenLabs e monta uma página para ouvir lado a lado.
 - **Narração conferida:** no Voice Studio, grava cada frase várias vezes, mede pronúncia, travamentos e ritmo, e fica com a melhor.
 - **Sua própria voz:** ensina a gravar e cria um perfil com ela, só com autorização de quem é dono da voz.
+- **Refazer só uma frase:** troca o trecho que não ficou bom e mantém o resto.
+- **Volume:** deixa a narração perto de -14 LUFS, a referência usada pelas redes.
 - **Pronúncia:** guarda como falar nomes e siglas.
 - **Legendas:** gera um `.srt` sincronizado com o áudio.
 
