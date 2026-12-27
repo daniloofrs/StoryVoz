@@ -23,6 +23,7 @@ from pathlib import Path
 import conferir
 import frases_guardadas
 import gerar_audio
+import pagina_versoes
 import pronuncia
 import roteiro
 import voicestudio
@@ -356,6 +357,8 @@ def main():
         unido = pasta / "unido.wav"
         juntar(novas.arquivos(), unido)
         volume.ajustar(unido, saida)
+    pagina = pagina_versoes.salvar(pasta_frases, novas.dados, saida.name)
+    print(f"Para ouvir e escolher as versões, abra {pagina}")
     print(f"Narração salva em {saida}. Frases para conferir de ouvido: {len(reprovadas)}.")
     sys.exit(2 if reprovadas else 0)
 

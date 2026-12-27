@@ -38,6 +38,11 @@ class ConfirmacaoTest(unittest.TestCase):
                                "--aproveitar", "nada.mp3")
         self.assertIn("Não encontrei as frases guardadas", resultado.stderr)
 
+    def test_trocar_versao_nao_usa_o_voice_studio(self):
+        resultado = self.rodar("narrar_conferido.py", "--aproveitar", "nada.mp3",
+                               "--escolher", "1:2")
+        self.assertIn("Não encontrei as frases guardadas", resultado.stderr)
+
     def test_elevenlabs_continua_avisando_dos_creditos(self):
         self.assertIn("gastar créditos", self.rodar("gerar_audio.py", "--voz", "abc").stderr)
 
