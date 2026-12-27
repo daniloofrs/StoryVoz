@@ -30,7 +30,7 @@ class Guardadas:
         self.pasta = Path(pasta)
         self.pasta.mkdir(parents=True)
         self.dados = {"voz": voz, "genero": genero, "idioma": idioma, "amostra": None,
-                      "texto_amostra": None, "frases": {}}
+                      "texto_amostra": None, "completa": False, "frases": {}}
         if amostra:
             nome = f"amostra{Path(amostra[0]).suffix}"
             shutil.copyfile(amostra[0], self.pasta / nome)
@@ -51,6 +51,11 @@ class Guardadas:
         self.dados["frases"][str(numero)] = {
             "frase": frase, "falada": falada, "versoes": guardadas,
             "escolhida": escolhida, "semente": semente}
+        self.salvar()
+
+    def concluir(self):
+        """Marca que o áudio final saiu; sem isso, dá para continuar de onde parou."""
+        self.dados["completa"] = True
         self.salvar()
 
     def arquivos(self):

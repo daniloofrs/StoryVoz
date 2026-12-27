@@ -1,5 +1,6 @@
 """O que os scripts têm em comum ao usar o Voice Studio."""
 import sys
+import urllib.request
 import uuid
 
 BASE = "http://127.0.0.1:3900"
@@ -28,6 +29,14 @@ def montar_formulario(campos, arquivo):
 
 def adicionar_confirmacao(parser, ajuda="a pessoa já respondeu que quer usar o Voice Studio"):
     parser.add_argument("--confirmar", action="store_true", help=ajuda)
+
+
+def esta_aberto():
+    try:
+        with urllib.request.urlopen(f"{BASE}/health", timeout=5):
+            return True
+    except OSError:
+        return False
 
 
 def exigir_confirmacao(confirmado):

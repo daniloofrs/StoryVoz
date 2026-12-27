@@ -205,12 +205,7 @@ def narrar_frases(frases, gravar_versao, avaliar_versao, minimo, maximo, ao_conc
         conferente.shutdown(cancel_futures=True)
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("arquivo", help="roteiro em texto (UTF-8)")
-    parser.add_argument("--saida", default="narracao.mp3")
+def adicionar_opcoes_de_gravacao(parser):
     parser.add_argument("--voz", default="default", help="perfil do Voice Studio")
     parser.add_argument("--genero", choices=["female", "male"],
                         help="narração padrão (female se não informar)")
@@ -224,6 +219,24 @@ def main():
     parser.add_argument("--tentativas", type=int, choices=range(1, 7), default=3)
     parser.add_argument("--rapido", action="store_true",
                         help="fica com a primeira versão aprovada de cada frase (para rascunhos)")
+
+
+def conferir_amostra(parser, args):
+    if bool(args.amostra) != bool(args.texto_amostra):
+        parser.error("use --amostra e --texto-amostra juntos")
+    if args.amostra and args.voz != "default":
+        parser.error("escolha entre --voz e --amostra")
+    if args.amostra and not Path(args.amostra).is_file():
+        parser.error("não encontrei o áudio de --amostra")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("arquivo", help="roteiro em texto (UTF-8)")
+    parser.add_argument("--saida", default="narracao.mp3")
+    adicionar_opcoes_de_gravacao(parser)
     parser.add_argument("--aproveitar", metavar="NARRACAO",
                         help="narração anterior: mantém a voz e as frases que não mudaram")
     parser.add_argument("--refazer", type=int, nargs="+", default=[], metavar="N",
@@ -236,12 +249,7 @@ def main():
                         help="só mede um áudio já pronto, sem gravar nada")
     voicestudio.adicionar_confirmacao(parser)
     args = parser.parse_args()
-    if bool(args.amostra) != bool(args.texto_amostra):
-        parser.error("use --amostra e --texto-amostra juntos")
-    if args.amostra and args.voz != "default":
-        parser.error("escolha entre --voz e --amostra")
-    if args.amostra and not Path(args.amostra).is_file():
-        parser.error("não encontrei o áudio de --amostra")
+    conferir_amostra(parser, args)
     if (args.refazer or args.escolher) and not args.aproveitar:
         parser.error("informe a narração anterior em --aproveitar")
     if args.aproveitar and (args.voz != "default" or args.genero or args.idioma
@@ -289,7 +297,8 @@ def main():
         args.voz, args.genero, args.idioma = antiga["voz"], antiga["genero"], antiga["idioma"]
         if antiga["amostra"]:
             amostra = (pasta_antiga / antiga["amostra"], antiga["texto_amostra"])
-        if not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"]):
+        nada_novo = not (pendentes or args.escolher) and len(prontos) == len(antiga["frases"])
+        if nada_novo and antiga.get("completa", True):
             sys.exit("Nada mudou no roteiro. Use --refazer para gravar uma frase de novo.")
     ouvir = None
     if pendentes:    # trocar de versão não grava nada, então dispensa o Voice Studio
@@ -357,6 +366,7 @@ def main():
         unido = pasta / "unido.wav"
         juntar(novas.arquivos(), unido)
         volume.ajustar(unido, saida)
+        novas.concluir()
     pagina = pagina_versoes.salvar(pasta_frases, novas.dados, saida.name)
     print(f"Para ouvir e escolher as versões, abra {pagina}")
     print(f"Narração salva em {saida}. Frases para conferir de ouvido: {len(reprovadas)}.")
